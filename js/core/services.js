@@ -13,6 +13,109 @@
     concurrentRegions: 10
   };
 
+  /**
+   * Per-request timeout: starts at baseMs; grows on timeout/throttle/network errors;
+   * resets to baseMs after definitive AWS errors (access denied, validation, etc.).
+   */
+  window.AWS_TIMEOUT_CONFIG = {
+    baseMs: 5000,
+    maxMs: 45000,
+    multiplier: 1.5,
+    maxAttemptsPerApi: 3
+  };
+
+  /**
+   * AWS services known to block browser CORS.
+   * The scanner will skip these and report them as "CORS blocked" instead of wasting time.
+   * Adjust this list based on your own observations.
+   */
+  window.AWS_CORS_BLOCKED_SERVICES = [
+    'amplify',
+    'appmesh',
+    'backup',
+    'batch',
+    'cloudhsm',
+    'codeartifact',
+    'comprehend',
+    'connect',
+    'datapipeline',
+    'dax',
+    'devicefarm',
+    'directconnect',
+    'dlm',
+    'dms',
+    'docdb',
+    'ds',
+    'elastictranscoder',
+    'fsx',
+    'glacier',
+    'greengrass',
+    'inspector',
+    'iot',
+    'kafka',
+    'kinesisanalyticsv2',
+    'kinesisvideo',
+    'lexmodels',
+    'licensemanager',
+    'lightsail',
+    'macie2',
+    'mediaconnect',
+    'mediastore',
+    'mq',
+    'mwaa',
+    'neptune',
+    'opsworks',
+    'pinpoint',
+    'polly',
+    'qldb',
+    'rekognition',
+    'robomaker',
+    'route53resolver',
+    'sagemaker',
+    'securityhub',
+    'serverlessapplicationrepository',
+    'servicediscovery',
+    'servicecatalog',
+    'shield',
+    'snowball',
+    'storagegateway',
+    'swf',
+    'transcribeservice',
+    'transfer',
+    'waf',
+    'workspaces',
+    'xray'
+  ];
+
+  /** Top 25 high-value services for Quick scan (keys must exist in AWS_SERVICES). */
+  window.AWS_QUICK_SCAN_KEYS = [
+    'ec2',
+    'lambda',
+    'rds',
+    'dynamodb',
+    's3',
+    'iam',
+    'kms',
+    'sns',
+    'sqs',
+    'ecs',
+    'eks',
+    'elasticache',
+    'elbv2',
+    'vpc',
+    'cloudwatch',
+    'cloudtrail',
+    'secretsmanager',
+    'ecr',
+    'apigateway',
+    'cloudformation',
+    'route53',
+    'cloudfront',
+    'elasticbeanstalk',
+    'emr',
+    'stepfunctions'
+  ];
+
   window.AWS_SERVICES = {
     acm: {
       name: 'ACM Certificates',

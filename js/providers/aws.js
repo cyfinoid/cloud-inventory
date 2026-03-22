@@ -12,12 +12,25 @@
     'ap-northeast-1'
   ];
 
+  function sleep(ms) {
+    return new Promise(function (resolve) {
+      setTimeout(resolve, ms);
+    });
+  }
+
   function AWSScanner() {
     this.regions = [];
     this.results = {};
     this.accountInfo = null;
     this.scanTiming = null;
     this.onProgress = null;
+    this.scanMode = 'full';
+    this.deepRegion = null;
+    this.requestTimeoutMs = 5000;
+    this.timeoutBaseMs = 5000;
+    this.timeoutMaxMs = 45000;
+    this.timeoutMultiplier = 1.5;
+    this.maxApiAttempts = 3;
   }
 
   AWSScanner.prototype.validateCredentials = function (credentials) {
@@ -53,7 +66,12 @@
         userId: identity.UserId,
         arn: identity.Arn
       };
-      return { success: true, accountInfo: this.accountInfo };
+      await this.discoverRegions();
+      return {
+        success: true,
+        accountInfo: this.accountInfo,
+        regions: this.regions.slice()
+      };
     } catch (error) {
       return {
         success: false,
@@ -83,6 +101,16 @@
   };
 
   AWSScanner.prototype.getRegionsForService = function (serviceKey, def) {
+    var deep = this.scanMode === 'deep' && this.deepRegion && String(this.deepRegion).trim();
+    if (deep) {
+      if (def.global) {
+        return ['us-east-1'];
+      }
+      if (def.region) {
+        return [def.region];
+      }
+      return [String(this.deepRegion).trim()];
+    }
     if (def.global) {
       return ['us-east-1'];
     }
@@ -92,6 +120,207 @@
     var skip = def.skip_regions || [];
     return this.regions.filter(function (r) {
       return skip.indexOf(r) === -1;
+    });
+  };
+
+  AWSScanner.prototype.initTimeoutState = function () {
+    var cfg = window.AWS_TIMEOUT_CONFIG || {};
+    this.timeoutBaseMs = typeof cfg.baseMs === 'number' ? cfg.baseMs : 5000;
+    this.timeoutMaxMs = typeof cfg.maxMs === 'number' ? cfg.maxMs : 45000;
+    this.timeoutMultiplier = typeof cfg.multiplier === 'number' ? cfg.multiplier : 1.5;
+    this.maxApiAttempts = typeof cfg.maxAttemptsPerApi === 'number' ? cfg.maxAttemptsPerApi : 3;
+    this.requestTimeoutMs = this.timeoutBaseMs;
+  };
+
+  AWSScanner.prototype.promiseWithTimeout = function (promise, ms) {
+    var done = false;
+    return new Promise(function (resolve, reject) {
+      var tid = setTimeout(function () {
+        if (done) {
+          return;
+        }
+        done = true;
+        var err = new Error('Request timed out');
+        err.code = 'Timeout';
+        err.isTimeout = true;
+        reject(err);
+      }, ms);
+      promise.then(
+        function (v) {
+          if (done) {
+            return;
+          }
+          done = true;
+          clearTimeout(tid);
+          resolve(v);
+        },
+        function (e) {
+          if (done) {
+            return;
+          }
+          done = true;
+          clearTimeout(tid);
+          reject(e);
+        }
+      );
+    });
+  };
+
+  AWSScanner.prototype.isDefinitiveAwsFailure = function (err) {
+    if (!err) {
+      return false;
+    }
+    var code = err.code || '';
+    var definitive = [
+      'AccessDenied',
+      'AccessDeniedException',
+      'UnauthorizedOperation',
+      'InvalidClientTokenId',
+      'ExpiredToken',
+      'ExpiredTokenException',
+      'ValidationException',
+      'ValidationError',
+      'InvalidParameterValue',
+      'MalformedPolicyDocument',
+      'InvalidAction',
+      'NotAuthorized',
+      'ForbiddenException',
+      'UnrecognizedClientException',
+      'OptInRequired'
+    ];
+    if (definitive.indexOf(code) >= 0) {
+      return true;
+    }
+    var msg = String(err.message || '');
+    if (msg.indexOf('API not found on client') >= 0) {
+      return true;
+    }
+    if (msg.indexOf('Unknown AWS SDK client') >= 0) {
+      return true;
+    }
+    return false;
+  };
+
+  AWSScanner.prototype.isSlowOrTransientFailure = function (err) {
+    if (!err) {
+      return false;
+    }
+    if (err.isTimeout || err.code === 'Timeout') {
+      return true;
+    }
+    var code = err.code || '';
+    if (
+      code === 'NetworkingError' ||
+      code === 'TimeoutError' ||
+      code === 'ThrottlingException' ||
+      code === 'Throttling' ||
+      code === 'RequestLimitExceeded' ||
+      code === 'SlowDown' ||
+      code === 'ServiceUnavailable' ||
+      code === 'InternalServerError' ||
+      code === 'PriorRequestNotComplete'
+    ) {
+      return true;
+    }
+    var msg = String(err.message || '');
+    if (/timed?\s*out/i.test(msg) || /network/i.test(msg)) {
+      return true;
+    }
+    return false;
+  };
+
+  AWSScanner.prototype.easeTimeoutAfterSuccess = function () {
+    this.requestTimeoutMs = Math.max(
+      this.timeoutBaseMs,
+      Math.floor(this.requestTimeoutMs * 0.88)
+    );
+  };
+
+  AWSScanner.prototype.bumpTimeoutForRetry = function () {
+    this.requestTimeoutMs = Math.min(
+      Math.floor(this.requestTimeoutMs * this.timeoutMultiplier),
+      this.timeoutMaxMs
+    );
+  };
+
+  AWSScanner.prototype.invokeApiAdaptive = async function (client, api) {
+    var method = client[api];
+    if (typeof method !== 'function') {
+      throw new Error('API not found on client: ' + api);
+    }
+    var attempt = 0;
+    var lastErr = null;
+    while (attempt < this.maxApiAttempts) {
+      attempt++;
+      try {
+        var p = method.call(client, {}).promise();
+        var response = await this.promiseWithTimeout(p, this.requestTimeoutMs);
+        this.easeTimeoutAfterSuccess();
+        return response;
+      } catch (err) {
+        lastErr = err;
+        if (this.isDefinitiveAwsFailure(err)) {
+          this.requestTimeoutMs = this.timeoutBaseMs;
+          throw err;
+        }
+        if (attempt < this.maxApiAttempts && this.isSlowOrTransientFailure(err)) {
+          this.bumpTimeoutForRetry();
+          await sleep(200 * attempt);
+          continue;
+        }
+        this.requestTimeoutMs = this.timeoutBaseMs;
+        throw err;
+      }
+    }
+    throw lastErr || new Error('invokeApiAdaptive failed');
+  };
+
+  AWSScanner.prototype.emitRegionProgress = function (serviceKey, def, region, completed, total) {
+    if (typeof this.onProgress !== 'function') {
+      return;
+    }
+    this.onProgress({
+      kind: 'region',
+      completed: completed,
+      total: total,
+      region: region,
+      serviceKey: serviceKey,
+      name: def.name
+    });
+  };
+
+  AWSScanner.prototype.isCorsBlocked = function (serviceKey) {
+    var list = window.AWS_CORS_BLOCKED_SERVICES || [];
+    return list.indexOf(serviceKey) >= 0;
+  };
+
+  AWSScanner.prototype.getServiceKeysForScan = function () {
+    var catalog = window.AWS_SERVICES;
+    var keys;
+    if (this.scanMode === 'quick') {
+      var q = window.AWS_QUICK_SCAN_KEYS || [];
+      keys = q.filter(function (k) {
+        return !!catalog[k];
+      });
+    } else {
+      keys = Object.keys(catalog);
+    }
+    return keys;
+  };
+
+  AWSScanner.prototype.getNonCorsServiceKeys = function () {
+    var keys = this.getServiceKeysForScan();
+    var self = this;
+    return keys.filter(function (k) {
+      return !self.isCorsBlocked(k);
+    });
+  };
+
+  AWSScanner.prototype.getCorsBlockedServiceKeys = function () {
+    var keys = this.getServiceKeysForScan();
+    var self = this;
+    return keys.filter(function (k) {
+      return self.isCorsBlocked(k);
     });
   };
 
@@ -349,11 +578,7 @@
     for (var i = 0; i < def.apis.length; i++) {
       var api = def.apis[i];
       try {
-        var method = client[api];
-        if (typeof method !== 'function') {
-          throw new Error('API not found on client: ' + api);
-        }
-        var response = await method.call(client, {}).promise();
+        var response = await this.invokeApiAdaptive(client, api);
         var resources = this.extractResources(response, api);
         regionResult.apis[api] = resources;
         regionResult.totalResources += this.countResources(resources);
@@ -376,6 +601,18 @@
   };
 
   AWSScanner.prototype.scanService = async function (serviceKey, def) {
+    if (this.isCorsBlocked(serviceKey)) {
+      this.results[serviceKey] = {
+        name: def.name,
+        category: def.category,
+        regions: {},
+        totalResources: 0,
+        corsBlocked: true,
+        errors: ['Skipped — known CORS-blocked service (' + def.name + ')']
+      };
+      return;
+    }
+
     var regions = this.getRegionsForService(serviceKey, def);
     if (regions.length === 0) {
       this.results[serviceKey] = {
@@ -389,6 +626,8 @@
     }
 
     var regionBatch = this.getScanConfig().concurrentRegions;
+    var regionTotal = regions.length;
+    var regionDone = 0;
     var serviceResult = {
       name: def.name,
       category: def.category,
@@ -396,6 +635,8 @@
       totalResources: 0,
       errors: []
     };
+
+    this.emitRegionProgress(serviceKey, def, null, 0, regionTotal);
 
     for (var start = 0; start < regions.length; start += regionBatch) {
       var slice = regions.slice(start, start + regionBatch);
@@ -425,6 +666,8 @@
           serviceResult.regions[reg] = { error: reason };
           serviceResult.errors.push(reg + ': ' + reason);
         }
+        regionDone++;
+        this.emitRegionProgress(serviceKey, def, reg, regionDone, regionTotal);
       }
     }
 
@@ -447,20 +690,33 @@
   };
 
   /**
-   * Full scan: validate, init SDK, discover regions, parallel per-service scan.
+   * Scan: options.mode quick | deep | full; options.deepRegion for deep (optional, defaults from discovery).
    */
-  AWSScanner.prototype.scan = async function (credentials) {
+  AWSScanner.prototype.scan = async function (credentials, options) {
+    options = options || {};
     var scanStart = Date.now();
     var scanStartIso = new Date().toISOString();
     this.results = {};
     this.scanTiming = null;
 
+    this.scanMode = options.mode || 'full';
+    this.deepRegion = (options.deepRegion && String(options.deepRegion).trim()) || null;
+
     this.validateCredentials(credentials);
     this.initSDK(credentials, 'us-east-1');
+    this.initTimeoutState();
     await this.discoverRegions();
 
+    if (this.scanMode === 'deep') {
+      if (!this.deepRegion && this.regions.length) {
+        this.deepRegion =
+          this.regions.indexOf('us-east-1') >= 0 ? 'us-east-1' : this.regions[0];
+      }
+    }
+
     var catalog = window.AWS_SERVICES;
-    var serviceKeys = Object.keys(catalog);
+    var serviceKeys = this.getServiceKeysForScan();
+
     var total = serviceKeys.length;
     var self = this;
     var svcBatch = this.getScanConfig().concurrentServices;
@@ -491,6 +747,7 @@
             finished++;
             if (typeof self.onProgress === 'function') {
               self.onProgress({
+                kind: 'service',
                 serviceKey: key,
                 name: def.name,
                 completed: finished,
@@ -512,7 +769,12 @@
       formattedDuration:
         window.Utils && window.Utils.formatDuration
           ? window.Utils.formatDuration(scanEnd - scanStart)
-          : String(scanEnd - scanStart) + 'ms'
+          : String(scanEnd - scanStart) + 'ms',
+      scanMode: this.scanMode,
+      deepRegion: this.deepRegion || null,
+      servicesScanned: serviceKeys.length,
+      corsBlockedCount: this.getCorsBlockedServiceKeys().length,
+      corsBlockedServices: this.getCorsBlockedServiceKeys()
     };
 
     return this.getFinalResults();

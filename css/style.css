@@ -407,6 +407,15 @@ body {
   color: var(--color-danger);
 }
 
+.badge-cors {
+  background: rgba(217, 119, 6, 0.14);
+  color: var(--color-warning);
+}
+
+.cors-blocked-card {
+  border-left: 3px solid var(--color-warning);
+}
+
 .result-card-body {
   padding: 0 var(--space-md) var(--space-md);
   border-top: 1px solid var(--color-border);
@@ -464,8 +473,70 @@ body {
   }
 }
 
+.scan-mode-fieldset {
+  margin: var(--space-md) 0;
+  padding: var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+.scan-mode-fieldset legend {
+  padding: 0 var(--space-xs);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.scan-mode-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.scan-mode-label {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.scan-mode-label input {
+  margin-top: 0.2rem;
+}
+
+.scan-mode-hint {
+  margin-top: var(--space-xs);
+  font-size: 0.8rem;
+}
+
+.scan-elapsed-wrap {
+  margin: 0 0 var(--space-md);
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.scan-elapsed-wrap strong {
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-xs);
+}
+
 .progress-container {
   margin: var(--space-lg) 0;
+}
+
+.progress-region-block {
+  margin-top: var(--space-md);
 }
 
 .progress-bar {
@@ -481,6 +552,14 @@ body {
   background: var(--color-primary);
   border-radius: 999px;
   transition: width 0.25s ease;
+}
+
+.progress-fill-secondary {
+  background: linear-gradient(90deg, #0d9488, var(--color-primary));
+}
+
+[data-theme="dark"] .progress-fill-secondary {
+  background: linear-gradient(90deg, #2dd4bf, var(--color-primary));
 }
 
 .progress-text {

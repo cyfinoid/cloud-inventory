@@ -45,6 +45,29 @@
     }
   }
 
+  /** Wall-clock style for live timers: m:ss or h:mm:ss */
+  function formatElapsedClock(totalSeconds) {
+    if (totalSeconds == null || totalSeconds < 0) {
+      totalSeconds = 0;
+    }
+    var s = Math.floor(totalSeconds);
+    var h = Math.floor(s / 3600);
+    var m = Math.floor((s % 3600) / 60);
+    var r = s % 60;
+    var mm = String(m);
+    var rr = String(r);
+    if (r < 10) {
+      rr = '0' + r;
+    }
+    if (h > 0) {
+      if (m < 10) {
+        mm = '0' + m;
+      }
+      return h + ':' + mm + ':' + rr;
+    }
+    return mm + ':' + rr;
+  }
+
   function formatDuration(ms) {
     if (ms == null || ms < 0) {
       return '0s';
@@ -216,6 +239,7 @@
     notify: notify,
     showLoading: showLoading,
     hideLoading: hideLoading,
+    formatElapsedClock: formatElapsedClock,
     formatDuration: formatDuration,
     formatNumber: formatNumber,
     downloadFile: downloadFile,

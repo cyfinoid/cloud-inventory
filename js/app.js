@@ -11,6 +11,7 @@
     this.connectionOk = { aws: false, azure: false, gcp: false };
     this.lastResults = { aws: null, azure: null, gcp: null };
     this.els = {};
+    this._elapsedTimerId = null;
   }
 
   CloudInventoryApp.prototype.init = function () {
@@ -18,6 +19,7 @@
     this.loadTheme();
     this.setupEventListeners();
     this.switchProvider(this.currentProvider);
+    this.syncAwsDeepRegionRow();
     this.updateSavedButtonVisibility();
   };
 
@@ -58,6 +60,14 @@
     this.els.progressCurrent = document.getElementById('progress-current');
     this.els.progressTotal = document.getElementById('progress-total');
     this.els.progressPct = document.getElementById('progress-percentage');
+    this.els.progressRegionFill = document.getElementById('progress-region-fill');
+    this.els.progressRegionCurrent = document.getElementById('progress-region-current');
+    this.els.progressRegionTotal = document.getElementById('progress-region-total');
+    this.els.progressRegionPct = document.getElementById('progress-region-percentage');
+    this.els.progressRegionBlock = document.getElementById('progress-region-block');
+    this.els.scanElapsed = document.getElementById('scan-elapsed');
+    this.els.awsDeepRegionRow = document.getElementById('aws-deep-region-row');
+    this.els.awsDeepRegion = document.getElementById('aws-deep-region');
     this.els.currentServiceName = document.getElementById('current-service-name');
     this.els.currentServiceStatus = document.getElementById('current-service-status');
     this.els.statsCompleted = document.getElementById('stats-completed');
@@ -261,6 +271,12 @@
         self.runAwsTestConnection();
       });
     }
+    var awsModeRadios = document.querySelectorAll('input[name="aws-scan-mode"]');
+    for (var ri = 0; ri < awsModeRadios.length; ri++) {
+      awsModeRadios[ri].addEventListener('change', function () {
+        self.syncAwsDeepRegionRow();
+      });
+    }
     if (this.els.awsForm) {
       this.els.awsForm.addEventListener('submit', function (e) {
         e.preventDefault();
@@ -343,6 +359,88 @@
     };
   };
 
+  CloudInventoryApp.prototype.pickDefaultAwsRegion = function (regions) {
+    if (!regions || !regions.length) {
+      return '';
+    }
+    if (regions.indexOf('us-east-1') >= 0) {
+      return 'us-east-1';
+    }
+    return regions[0];
+  };
+
+  CloudInventoryApp.prototype.populateAwsDeepRegionSelect = function (regions) {
+    var sel = this.els.awsDeepRegion;
+    if (!sel) {
+      return;
+    }
+    var prev = sel.value;
+    sel.innerHTML = '';
+    var list = regions && regions.length ? regions : [];
+    for (var i = 0; i < list.length; i++) {
+      var r = list[i];
+      var opt = document.createElement('option');
+      opt.value = r;
+      opt.textContent = r;
+      sel.appendChild(opt);
+    }
+    var def = this.pickDefaultAwsRegion(list);
+    if (def) {
+      sel.value = def;
+    } else if (prev && sel.querySelector('option[value="' + prev + '"]')) {
+      sel.value = prev;
+    }
+  };
+
+  CloudInventoryApp.prototype.syncAwsDeepRegionRow = function () {
+    var row = this.els.awsDeepRegionRow;
+    if (!row) {
+      return;
+    }
+    var checked = document.querySelector('input[name="aws-scan-mode"]:checked');
+    var mode = checked ? checked.value : 'full';
+    row.classList.toggle('hidden', mode !== 'deep');
+  };
+
+  CloudInventoryApp.prototype.getAwsScanOptions = function () {
+    var m = document.querySelector('input[name="aws-scan-mode"]:checked');
+    var mode = m ? m.value : 'full';
+    var sel = this.els.awsDeepRegion;
+    var deepRegion = sel && sel.value ? String(sel.value).trim() : '';
+    if (mode !== 'deep') {
+      deepRegion = '';
+    }
+    return { mode: mode, deepRegion: deepRegion };
+  };
+
+  CloudInventoryApp.prototype.startElapsedTimer = function () {
+    this.stopElapsedTimer();
+    var self = this;
+    var start = Date.now();
+    function tick() {
+      var sec = Math.floor((Date.now() - start) / 1000);
+      if (self.els.scanElapsed) {
+        self.els.scanElapsed.textContent = window.Utils.formatElapsedClock
+          ? window.Utils.formatElapsedClock(sec)
+          : String(sec) + 's';
+      }
+    }
+    tick();
+    this._elapsedTimerId = setInterval(tick, 1000);
+  };
+
+  CloudInventoryApp.prototype.stopElapsedTimer = function () {
+    if (this._elapsedTimerId) {
+      clearInterval(this._elapsedTimerId);
+      this._elapsedTimerId = null;
+    }
+    if (this.els.scanElapsed) {
+      this.els.scanElapsed.textContent = window.Utils.formatElapsedClock
+        ? window.Utils.formatElapsedClock(0)
+        : '0s';
+    }
+  };
+
   CloudInventoryApp.prototype.getAzureCredentials = function () {
     return {
       accessToken: (this.els.azureToken && this.els.azureToken.value.trim()) || ''
@@ -369,6 +467,8 @@
       if (result.success) {
         this.connectionOk.aws = true;
         this.renderAwsConnectionStatus(result.accountInfo);
+        this.populateAwsDeepRegionSelect(result.regions || scanner.regions || []);
+        this.syncAwsDeepRegionRow();
         if (this.els.btnScan) {
           this.els.btnScan.disabled = false;
         }
@@ -445,9 +545,12 @@
     }
   };
 
-  CloudInventoryApp.prototype.initScanProgress = function (total, message) {
+  CloudInventoryApp.prototype.initScanProgress = function (serviceTotal, message, extra) {
+    extra = extra || {};
+    var showRegionBar = !!extra.showRegionProgress;
+
     if (this.els.progressTotal) {
-      this.els.progressTotal.textContent = String(total);
+      this.els.progressTotal.textContent = String(serviceTotal);
     }
     if (this.els.progressCurrent) {
       this.els.progressCurrent.textContent = '0';
@@ -458,6 +561,23 @@
     if (this.els.progressFill) {
       this.els.progressFill.style.width = '0%';
     }
+
+    if (this.els.progressRegionBlock) {
+      this.els.progressRegionBlock.classList.toggle('hidden', !showRegionBar);
+    }
+    if (this.els.progressRegionTotal) {
+      this.els.progressRegionTotal.textContent = '0';
+    }
+    if (this.els.progressRegionCurrent) {
+      this.els.progressRegionCurrent.textContent = '0';
+    }
+    if (this.els.progressRegionPct) {
+      this.els.progressRegionPct.textContent = '0%';
+    }
+    if (this.els.progressRegionFill) {
+      this.els.progressRegionFill.style.width = '0%';
+    }
+
     if (this.els.statsCompleted) {
       this.els.statsCompleted.textContent = '0';
     }
@@ -482,6 +602,34 @@
   };
 
   CloudInventoryApp.prototype.updateProgress = function (data) {
+    if (data && data.kind === 'region') {
+      var rt = data.total || 1;
+      var rc = data.completed || 0;
+      var rpct = rt > 0 ? Math.round((rc / rt) * 100) : 0;
+      if (this.els.progressRegionTotal) {
+        this.els.progressRegionTotal.textContent = String(rt);
+      }
+      if (this.els.progressRegionCurrent) {
+        this.els.progressRegionCurrent.textContent = String(rc);
+      }
+      if (this.els.progressRegionPct) {
+        this.els.progressRegionPct.textContent = rpct + '%';
+      }
+      if (this.els.progressRegionFill) {
+        this.els.progressRegionFill.style.width = rpct + '%';
+      }
+      if (data.name && this.els.currentServiceName) {
+        this.els.currentServiceName.textContent = data.name;
+      }
+      if (this.els.currentServiceStatus) {
+        var statusMsg = data.region
+          ? data.name + ' · ' + data.region + ' (' + rc + '/' + rt + ')'
+          : data.name + ' · regions ' + rc + '/' + rt;
+        this.els.currentServiceStatus.textContent = statusMsg;
+      }
+      return;
+    }
+
     var total = data.total || 1;
     var completed = data.completed || 0;
     var pct = total > 0 ? Math.round((completed / total) * 100) : 0;
@@ -532,7 +680,7 @@
     }
     if (this.els.currentServiceStatus) {
       this.els.currentServiceStatus.textContent =
-        'Step ' + completed + ' / ' + total;
+        'Services ' + completed + ' / ' + total;
     }
   };
 
@@ -550,23 +698,64 @@
       this.showError('Enter credentials.');
       return;
     }
-    var catalog = window.AWS_SERVICES;
-    var total = Object.keys(catalog).length;
-    this.initScanProgress(total, 'Enumerating AWS services across regions…');
-    window.Utils.showLoading();
-
+    var scanOpts = this.getAwsScanOptions();
     var scanner = this.getScannerFor('aws');
+
+    try {
+      scanner.validateCredentials(creds);
+      scanner.initSDK(creds, 'us-east-1');
+      scanner.scanMode = scanOpts.mode;
+      scanner.deepRegion = scanOpts.deepRegion || null;
+      await scanner.discoverRegions();
+      if (scanner.scanMode === 'deep') {
+        if (!scanner.deepRegion && scanner.regions.length) {
+          scanner.deepRegion =
+            scanner.regions.indexOf('us-east-1') >= 0 ? 'us-east-1' : scanner.regions[0];
+          if (this.els.awsDeepRegion && scanner.deepRegion) {
+            this.els.awsDeepRegion.value = scanner.deepRegion;
+          }
+        }
+      }
+    } catch (e) {
+      this.showError(e.message || String(e));
+      return;
+    }
+
+    var serviceKeys = scanner.getServiceKeysForScan();
+    var corsCount = scanner.getCorsBlockedServiceKeys().length;
+    var serviceTotal = serviceKeys.length;
+
+    var scanMsg =
+      scanOpts.mode === 'quick'
+        ? 'Quick scan: top 25 services…'
+        : scanOpts.mode === 'deep'
+          ? 'Deep scan: all services in one region…'
+          : 'Full scan: all services × all regions…';
+    if (corsCount > 0) {
+      scanMsg += ' (' + corsCount + ' CORS-blocked services will be skipped)';
+    }
+
+    this.initScanProgress(serviceTotal, scanMsg, {
+      showRegionProgress: true
+    });
+    window.Utils.showLoading();
+    this.startElapsedTimer();
+
     var self = this;
     scanner.onProgress = function (payload) {
       self.updateProgress(payload);
     };
 
     try {
-      var results = await scanner.scan(creds);
+      var results = await scanner.scan(creds, {
+        mode: scanOpts.mode,
+        deepRegion: scanner.deepRegion
+      });
       this.finishScanSuccess('aws', results);
     } catch (e) {
       this.showError(e.message || String(e));
     } finally {
+      this.stopElapsedTimer();
       window.Utils.hideLoading();
     }
   };
@@ -582,8 +771,11 @@
       this.showError('Paste a token.');
       return;
     }
-    this.initScanProgress(AZURE_STEPS, 'Azure ARM inventory (subscriptions → resources)…');
+    this.initScanProgress(AZURE_STEPS, 'Azure ARM inventory (subscriptions → resources)…', {
+      showRegionProgress: false
+    });
     window.Utils.showLoading();
+    this.startElapsedTimer();
 
     var scanner = this.getScannerFor('azure');
     var self = this;
@@ -597,6 +789,7 @@
     } catch (e) {
       this.showError(e.message || String(e));
     } finally {
+      this.stopElapsedTimer();
       window.Utils.hideLoading();
     }
   };
@@ -612,8 +805,11 @@
       this.showError('Paste a token.');
       return;
     }
-    this.initScanProgress(GCP_STEPS, 'GCP: projects, Storage buckets, Cloud SQL…');
+    this.initScanProgress(GCP_STEPS, 'GCP: projects, Storage buckets, Cloud SQL…', {
+      showRegionProgress: false
+    });
     window.Utils.showLoading();
+    this.startElapsedTimer();
 
     var scanner = this.getScannerFor('gcp');
     var self = this;
@@ -627,6 +823,7 @@
     } catch (e) {
       this.showError(e.message || String(e));
     } finally {
+      this.stopElapsedTimer();
       window.Utils.hideLoading();
     }
   };
@@ -739,9 +936,40 @@
       return !metaKeys[k];
     });
 
+    var corsNames = [];
     for (var i = 0; i < keys.length; i++) {
       var key = keys[i];
-      this.els.resultsTree.appendChild(this.renderServiceCard(key, results[key]));
+      var entry = results[key];
+      if (entry && entry.corsBlocked) {
+        corsNames.push(entry.name || key);
+        continue;
+      }
+      this.els.resultsTree.appendChild(this.renderServiceCard(key, entry));
+    }
+
+    if (corsNames.length > 0) {
+      var corsCard = document.createElement('div');
+      corsCard.className = 'result-card cors-blocked-card';
+      var corsHeader = document.createElement('button');
+      corsHeader.type = 'button';
+      corsHeader.className = 'result-card-header';
+      corsHeader.setAttribute('aria-expanded', 'false');
+      corsHeader.innerHTML =
+        '<span class="result-card-title">CORS-blocked services</span>' +
+        '<span class="badge badge-cors">Skipped</span>' +
+        '<span class="result-card-meta">' + corsNames.length + ' services</span>';
+      var corsBody = document.createElement('div');
+      corsBody.className = 'result-card-body hidden';
+      corsBody.innerHTML =
+        '<p class="cors-hint">These AWS services do not support browser CORS and were skipped:</p>' +
+        '<p>' + corsNames.map(function (n) { return window.Utils.sanitizeHTML(n); }).join(', ') + '</p>';
+      corsHeader.addEventListener('click', function () {
+        corsBody.classList.toggle('hidden');
+        corsHeader.setAttribute('aria-expanded', String(!corsBody.classList.contains('hidden')));
+      });
+      corsCard.appendChild(corsHeader);
+      corsCard.appendChild(corsBody);
+      this.els.resultsTree.appendChild(corsCard);
     }
 
     if (results.account_info || results.scan_timing) {
@@ -798,8 +1026,18 @@
     header.className = 'result-card-header';
     header.setAttribute('aria-expanded', 'false');
 
-    var badgeClass = hasError || errCount ? 'badge badge-err' : 'badge badge-ok';
-    var badgeText = hasError || errCount ? 'Issues' : 'OK';
+    var isCors = !!(data && data.corsBlocked);
+    var badgeClass, badgeText;
+    if (isCors) {
+      badgeClass = 'badge badge-cors';
+      badgeText = 'CORS';
+    } else if (hasError || errCount) {
+      badgeClass = 'badge badge-err';
+      badgeText = 'Issues';
+    } else {
+      badgeClass = 'badge badge-ok';
+      badgeText = 'OK';
+    }
 
     header.innerHTML =
       '<span class="result-card-title">' +

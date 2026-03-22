@@ -38,6 +38,28 @@
             <label for="aws-session-token">Session Token (optional)</label>
             <input type="text" id="aws-session-token" name="session-token" autocomplete="off" placeholder="For temporary credentials">
           </div>
+          <fieldset class="scan-mode-fieldset">
+            <legend>AWS scan scope</legend>
+            <div class="scan-mode-options">
+              <label class="scan-mode-label">
+                <input type="radio" name="aws-scan-mode" value="quick" checked>
+                Quick — top 25 services
+              </label>
+              <label class="scan-mode-label">
+                <input type="radio" name="aws-scan-mode" value="deep">
+                Deep — all services, one region
+              </label>
+              <label class="scan-mode-label">
+                <input type="radio" name="aws-scan-mode" value="full">
+                Full — all services, all regions
+              </label>
+            </div>
+          </fieldset>
+          <div class="form-group aws-deep-region-row hidden" id="aws-deep-region-row">
+            <label for="aws-deep-region">Region (deep scan)</label>
+            <select id="aws-deep-region" aria-label="AWS region for deep scan"></select>
+            <p class="help-text scan-mode-hint">Global and fixed-region APIs still use their normal endpoints. Run <strong>Test connection</strong> to refresh the region list.</p>
+          </div>
           <div class="form-actions">
             <button type="button" class="btn btn-secondary" id="btn-test-connection">Test connection</button>
             <button type="submit" class="btn btn-primary" id="btn-start-scan" disabled>Start scan</button>
@@ -106,14 +128,27 @@
       <div class="spinner" aria-hidden="true"></div>
       <h3 id="scan-status-title">Scanning…</h3>
       <p id="scan-status-message">Working…</p>
+      <p class="scan-elapsed-wrap" aria-live="polite">Elapsed: <strong id="scan-elapsed">0:00</strong></p>
 
-      <div class="progress-container">
+      <div class="progress-container" id="progress-services-block">
+        <div class="progress-label">Services</div>
         <div class="progress-bar">
           <div id="progress-fill" class="progress-fill"></div>
         </div>
         <div class="progress-text">
-          <span id="progress-current">0</span>/<span id="progress-total">0</span> steps
+          <span id="progress-current">0</span>/<span id="progress-total">0</span>
           (<span id="progress-percentage">0%</span>)
+        </div>
+      </div>
+
+      <div class="progress-container progress-region-block hidden" id="progress-region-block">
+        <div class="progress-label">Regions</div>
+        <div class="progress-bar">
+          <div id="progress-region-fill" class="progress-fill progress-fill-secondary"></div>
+        </div>
+        <div class="progress-text">
+          <span id="progress-region-current">0</span>/<span id="progress-region-total">0</span>
+          (<span id="progress-region-percentage">0%</span>)
         </div>
       </div>
 
