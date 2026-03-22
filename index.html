@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cloud Inventory</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://sdk.amazonaws.com/js/aws-sdk-2.1692.0.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <h1>Cloud Inventory</h1>
+      <p class="tagline">Browser-only AWS resource discovery</p>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode">Dark</button>
+    </header>
+
+    <nav class="provider-tabs" role="tablist" aria-label="Cloud provider">
+      <button type="button" class="provider-tab active" data-provider="aws" role="tab" aria-selected="true">AWS</button>
+      <button type="button" class="provider-tab disabled" data-provider="azure" disabled title="Coming in a later phase">Azure</button>
+      <button type="button" class="provider-tab disabled" data-provider="gcp" disabled title="Coming in a later phase">GCP</button>
+    </nav>
+
+    <main class="main-content">
+      <section class="panel credential-panel" aria-labelledby="aws-creds-heading">
+        <h2 id="aws-creds-heading">Credentials</h2>
+        <form id="aws-form" class="credential-form" novalidate>
+          <div class="form-group">
+            <label for="aws-access-key">Access Key ID</label>
+            <input type="text" id="aws-access-key" name="access-key" autocomplete="off" placeholder="AKIA..." required>
+          </div>
+          <div class="form-group">
+            <label for="aws-secret-key">Secret Access Key</label>
+            <input type="password" id="aws-secret-key" name="secret-key" autocomplete="off" placeholder="Secret key" required>
+          </div>
+          <div class="form-group">
+            <label for="aws-session-token">Session Token (optional)</label>
+            <input type="text" id="aws-session-token" name="session-token" autocomplete="off" placeholder="For temporary credentials">
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" id="btn-test-connection">Test connection</button>
+            <button type="submit" class="btn btn-primary" id="btn-start-scan" disabled>Start scan</button>
+          </div>
+        </form>
+
+        <div id="connection-status" class="connection-status hidden" role="status" aria-live="polite"></div>
+        <div id="app-error" class="app-error hidden" role="alert"></div>
+      </section>
+
+      <section id="scan-results" class="results-section panel" aria-label="Scan results">
+        <div class="results-header">
+          <h2>Results</h2>
+          <button type="button" class="btn btn-ghost hidden" id="btn-clear-results">Clear</button>
+        </div>
+        <p class="results-placeholder" id="results-placeholder">Run a scan to see resources per service.</p>
+        <div id="results-tree" class="results-tree hidden"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="loadingOverlay" class="loading-overlay hidden" aria-hidden="true">
+    <div class="loading-content">
+      <div class="spinner" aria-hidden="true"></div>
+      <h3 id="scan-status-title">Scanning…</h3>
+      <p id="scan-status-message">Enumerating AWS services…</p>
+
+      <div class="progress-container">
+        <div class="progress-bar">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+        <div class="progress-text">
+          <span id="progress-current">0</span>/<span id="progress-total">0</span> services
+          (<span id="progress-percentage">0%</span>)
+        </div>
+      </div>
+
+      <div class="current-service-status">
+        <div class="service-icon" id="current-service-icon" aria-hidden="true">&#128269;</div>
+        <div class="service-details">
+          <div class="service-name" id="current-service-name">—</div>
+          <div class="service-status" id="current-service-status">Preparing…</div>
+        </div>
+      </div>
+
+      <div class="scan-stats">
+        <div class="stat-item">
+          <span class="stat-label">Completed:</span>
+          <span class="stat-value" id="stats-completed">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Failed:</span>
+          <span class="stat-value" id="stats-failed">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Success rate:</span>
+          <span class="stat-value" id="stats-success-rate">0%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/services.js"></script>
+  <script src="js/providers/aws.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      window.app = new CloudInventoryApp();
+      window.app.init();
+    });
+  </script>
+</body>
+</html>
