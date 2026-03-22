@@ -2,11 +2,14 @@
   'use strict';
 
   var THEME_KEY = 'cloud-inventory-theme';
+  var AZURE_STEPS = 7;
+  var GCP_STEPS = 3;
 
   function CloudInventoryApp() {
-    this.scanner = null;
-    this.connectionOk = false;
-    this.lastResults = null;
+    this.scanners = { aws: null, azure: null, gcp: null };
+    this.currentProvider = 'aws';
+    this.connectionOk = { aws: false, azure: false, gcp: false };
+    this.lastResults = { aws: null, azure: null, gcp: null };
     this.els = {};
   }
 
@@ -14,23 +17,43 @@
     this.cacheElements();
     this.loadTheme();
     this.setupEventListeners();
+    this.switchProvider(this.currentProvider);
+    this.updateSavedButtonVisibility();
   };
 
   CloudInventoryApp.prototype.cacheElements = function () {
-    this.els.form = document.getElementById('aws-form');
+    this.els.providerTabs = document.querySelectorAll('.provider-tab');
+    this.els.panels = document.querySelectorAll('.panel-provider');
+
+    this.els.awsForm = document.getElementById('aws-form');
     this.els.accessKey = document.getElementById('aws-access-key');
     this.els.secretKey = document.getElementById('aws-secret-key');
     this.els.sessionToken = document.getElementById('aws-session-token');
     this.els.btnTest = document.getElementById('btn-test-connection');
     this.els.btnScan = document.getElementById('btn-start-scan');
-    this.els.connectionStatus = document.getElementById('connection-status');
+    this.els.connectionStatusAws = document.getElementById('connection-status-aws');
+
+    this.els.azureForm = document.getElementById('azure-form');
+    this.els.azureToken = document.getElementById('azure-access-token');
+    this.els.btnAzureTest = document.getElementById('btn-azure-test');
+    this.els.btnAzureScan = document.getElementById('btn-azure-scan');
+    this.els.connectionStatusAzure = document.getElementById('connection-status-azure');
+
+    this.els.gcpForm = document.getElementById('gcp-form');
+    this.els.gcpToken = document.getElementById('gcp-access-token');
+    this.els.btnGcpTest = document.getElementById('btn-gcp-test');
+    this.els.btnGcpScan = document.getElementById('btn-gcp-scan');
+    this.els.connectionStatusGcp = document.getElementById('connection-status-gcp');
+
     this.els.appError = document.getElementById('app-error');
-    this.els.resultsSection = document.getElementById('scan-results');
     this.els.resultsTree = document.getElementById('results-tree');
     this.els.resultsPlaceholder = document.getElementById('results-placeholder');
     this.els.btnClear = document.getElementById('btn-clear-results');
+    this.els.btnExportJson = document.getElementById('btn-export-json');
+    this.els.btnExportCsv = document.getElementById('btn-export-csv');
+    this.els.btnLoadSaved = document.getElementById('btn-load-saved');
     this.els.themeToggle = document.getElementById('theme-toggle');
-    this.els.overlay = document.getElementById('loadingOverlay');
+
     this.els.progressFill = document.getElementById('progress-fill');
     this.els.progressCurrent = document.getElementById('progress-current');
     this.els.progressTotal = document.getElementById('progress-total');
@@ -72,19 +95,17 @@
     }
   };
 
-  CloudInventoryApp.prototype.getCredentials = function () {
-    return {
-      accessKeyId: (this.els.accessKey && this.els.accessKey.value.trim()) || '',
-      secretAccessKey: (this.els.secretKey && this.els.secretKey.value) || '',
-      sessionToken: (this.els.sessionToken && this.els.sessionToken.value.trim()) || ''
-    };
-  };
-
-  CloudInventoryApp.prototype.getScanner = function () {
-    if (!this.scanner) {
-      this.scanner = new window.AWSScanner();
+  CloudInventoryApp.prototype.getScannerFor = function (provider) {
+    if (!this.scanners[provider]) {
+      if (provider === 'aws') {
+        this.scanners.aws = new window.AWSScanner();
+      } else if (provider === 'azure') {
+        this.scanners.azure = new window.AzureScanner();
+      } else if (provider === 'gcp') {
+        this.scanners.gcp = new window.GCPScanner();
+      }
     }
-    return this.scanner;
+    return this.scanners[provider];
   };
 
   CloudInventoryApp.prototype.hideError = function () {
@@ -104,13 +125,88 @@
     }
   };
 
-  CloudInventoryApp.prototype.renderConnectionStatus = function (info) {
-    if (!this.els.connectionStatus) {
+  CloudInventoryApp.prototype.switchProvider = function (provider) {
+    this.currentProvider = provider;
+    var tabs = this.els.providerTabs || [];
+    for (var i = 0; i < tabs.length; i++) {
+      var t = tabs[i];
+      var isSel = t.getAttribute('data-provider') === provider;
+      t.classList.toggle('active', isSel);
+      t.setAttribute('aria-selected', isSel ? 'true' : 'false');
+    }
+    var panels = this.els.panels || [];
+    for (var j = 0; j < panels.length; j++) {
+      var p = panels[j];
+      var match = p.getAttribute('data-provider') === provider;
+      p.classList.toggle('hidden', !match);
+    }
+    this.hideError();
+    this.refreshResultsView();
+    this.updateSavedButtonVisibility();
+    this.updateExportButtons();
+  };
+
+  CloudInventoryApp.prototype.refreshResultsView = function () {
+    var p = this.currentProvider;
+    var data = this.lastResults[p];
+    if (data) {
+      this.displayResults(data, p);
+    } else {
+      this.clearResultsDomOnly();
+    }
+    this.updateExportButtons();
+  };
+
+  CloudInventoryApp.prototype.clearResultsDomOnly = function () {
+    if (this.els.resultsTree) {
+      this.els.resultsTree.innerHTML = '';
+      this.els.resultsTree.classList.add('hidden');
+    }
+    if (this.els.resultsPlaceholder) {
+      this.els.resultsPlaceholder.classList.remove('hidden');
+    }
+    if (this.els.btnClear) {
+      this.els.btnClear.classList.add('hidden');
+    }
+    if (this.els.btnExportJson) {
+      this.els.btnExportJson.classList.add('hidden');
+    }
+    if (this.els.btnExportCsv) {
+      this.els.btnExportCsv.classList.add('hidden');
+    }
+  };
+
+  CloudInventoryApp.prototype.clearConnectionStatus = function (provider) {
+    this.connectionOk[provider] = false;
+    var wrap = null;
+    var btnScan = null;
+    if (provider === 'aws') {
+      wrap = this.els.connectionStatusAws;
+      btnScan = this.els.btnScan;
+    } else if (provider === 'azure') {
+      wrap = this.els.connectionStatusAzure;
+      btnScan = this.els.btnAzureScan;
+    } else if (provider === 'gcp') {
+      wrap = this.els.connectionStatusGcp;
+      btnScan = this.els.btnGcpScan;
+    }
+    if (btnScan) {
+      btnScan.disabled = true;
+    }
+    if (wrap) {
+      wrap.classList.add('hidden');
+      wrap.classList.remove('success');
+      wrap.innerHTML = '';
+    }
+  };
+
+  CloudInventoryApp.prototype.renderAwsConnectionStatus = function (info) {
+    if (!this.els.connectionStatusAws) {
       return;
     }
-    this.els.connectionStatus.classList.remove('hidden');
-    this.els.connectionStatus.classList.add('success');
-    this.els.connectionStatus.innerHTML =
+    this.els.connectionStatusAws.classList.remove('hidden');
+    this.els.connectionStatusAws.classList.add('success');
+    this.els.connectionStatusAws.innerHTML =
       '<strong>Connected</strong>' +
       '<p class="mono">Account: ' +
       window.Utils.sanitizeHTML(info.accountId) +
@@ -120,16 +216,25 @@
       '</p>';
   };
 
-  CloudInventoryApp.prototype.clearConnectionStatus = function () {
-    this.connectionOk = false;
-    if (this.els.btnScan) {
-      this.els.btnScan.disabled = true;
+  CloudInventoryApp.prototype.renderAzureConnectionStatus = function (result) {
+    if (!this.els.connectionStatusAzure) {
+      return;
     }
-    if (this.els.connectionStatus) {
-      this.els.connectionStatus.classList.add('hidden');
-      this.els.connectionStatus.classList.remove('success');
-      this.els.connectionStatus.innerHTML = '';
+    this.els.connectionStatusAzure.classList.remove('hidden');
+    this.els.connectionStatusAzure.classList.add('success');
+    var msg = window.Utils.sanitizeHTML(result.message || 'OK');
+    this.els.connectionStatusAzure.innerHTML = '<strong>Connected</strong><p>' + msg + '</p>';
+  };
+
+  CloudInventoryApp.prototype.renderGcpConnectionStatus = function (result) {
+    if (!this.els.connectionStatusGcp) {
+      return;
     }
+    this.els.connectionStatusGcp.classList.remove('hidden');
+    this.els.connectionStatusGcp.classList.add('success');
+    var msg = window.Utils.sanitizeHTML(result.message || 'OK');
+    var hint = result.hint ? '<p class="cors-hint">' + window.Utils.sanitizeHTML(result.hint) + '</p>' : '';
+    this.els.connectionStatusGcp.innerHTML = '<strong>Token accepted</strong><p>' + msg + '</p>' + hint;
   };
 
   CloudInventoryApp.prototype.setupEventListeners = function () {
@@ -141,68 +246,206 @@
       });
     }
 
+    var tabs = this.els.providerTabs || [];
+    for (var ti = 0; ti < tabs.length; ti++) {
+      tabs[ti].addEventListener('click', function (ev) {
+        var prov = ev.currentTarget.getAttribute('data-provider');
+        if (prov) {
+          self.switchProvider(prov);
+        }
+      });
+    }
+
     if (this.els.btnTest) {
       this.els.btnTest.addEventListener('click', function () {
-        self.runTestConnection();
+        self.runAwsTestConnection();
       });
     }
-
-    if (this.els.form) {
-      this.els.form.addEventListener('submit', function (e) {
+    if (this.els.awsForm) {
+      this.els.awsForm.addEventListener('submit', function (e) {
         e.preventDefault();
-        self.startScan();
+        self.startAwsScan();
       });
     }
-
     ['aws-access-key', 'aws-secret-key', 'aws-session-token'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) {
         el.addEventListener('input', function () {
-          self.clearConnectionStatus();
+          self.clearConnectionStatus('aws');
           self.hideError();
         });
       }
     });
+
+    if (this.els.btnAzureTest) {
+      this.els.btnAzureTest.addEventListener('click', function () {
+        self.runAzureTestConnection();
+      });
+    }
+    if (this.els.azureForm) {
+      this.els.azureForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        self.startAzureScan();
+      });
+    }
+    if (this.els.azureToken) {
+      this.els.azureToken.addEventListener('input', function () {
+        self.clearConnectionStatus('azure');
+        self.hideError();
+      });
+    }
+
+    if (this.els.btnGcpTest) {
+      this.els.btnGcpTest.addEventListener('click', function () {
+        self.runGcpTestConnection();
+      });
+    }
+    if (this.els.gcpForm) {
+      this.els.gcpForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        self.startGcpScan();
+      });
+    }
+    if (this.els.gcpToken) {
+      this.els.gcpToken.addEventListener('input', function () {
+        self.clearConnectionStatus('gcp');
+        self.hideError();
+      });
+    }
 
     if (this.els.btnClear) {
       this.els.btnClear.addEventListener('click', function () {
         self.clearResults();
       });
     }
+    if (this.els.btnExportJson) {
+      this.els.btnExportJson.addEventListener('click', function () {
+        self.exportJson();
+      });
+    }
+    if (this.els.btnExportCsv) {
+      this.els.btnExportCsv.addEventListener('click', function () {
+        self.exportCsv();
+      });
+    }
+    if (this.els.btnLoadSaved) {
+      this.els.btnLoadSaved.addEventListener('click', function () {
+        self.loadSavedResults();
+      });
+    }
   };
 
-  CloudInventoryApp.prototype.runTestConnection = async function () {
+  CloudInventoryApp.prototype.getAwsCredentials = function () {
+    return {
+      accessKeyId: (this.els.accessKey && this.els.accessKey.value.trim()) || '',
+      secretAccessKey: (this.els.secretKey && this.els.secretKey.value) || '',
+      sessionToken: (this.els.sessionToken && this.els.sessionToken.value.trim()) || ''
+    };
+  };
+
+  CloudInventoryApp.prototype.getAzureCredentials = function () {
+    return {
+      accessToken: (this.els.azureToken && this.els.azureToken.value.trim()) || ''
+    };
+  };
+
+  CloudInventoryApp.prototype.getGcpCredentials = function () {
+    return {
+      accessToken: (this.els.gcpToken && this.els.gcpToken.value.trim()) || ''
+    };
+  };
+
+  CloudInventoryApp.prototype.runAwsTestConnection = async function () {
     this.hideError();
-    var creds = this.getCredentials();
+    var creds = this.getAwsCredentials();
     if (!creds.accessKeyId || !creds.secretAccessKey) {
       this.showError('Enter Access Key ID and Secret Access Key.');
       return;
     }
-
     this.els.btnTest.disabled = true;
     try {
-      var scanner = this.getScanner();
+      var scanner = this.getScannerFor('aws');
       var result = await scanner.testConnection(creds);
       if (result.success) {
-        this.connectionOk = true;
-        this.renderConnectionStatus(result.accountInfo);
+        this.connectionOk.aws = true;
+        this.renderAwsConnectionStatus(result.accountInfo);
         if (this.els.btnScan) {
           this.els.btnScan.disabled = false;
         }
-        window.Utils.notify('Connection successful.', 'success');
+        window.Utils.notify('AWS connection successful.', 'success');
       } else {
-        this.clearConnectionStatus();
+        this.clearConnectionStatus('aws');
         this.showError(result.error || 'Connection failed.');
       }
     } catch (e) {
-      this.clearConnectionStatus();
+      this.clearConnectionStatus('aws');
       this.showError(e.message || String(e));
     } finally {
       this.els.btnTest.disabled = false;
     }
   };
 
-  CloudInventoryApp.prototype.initScanProgress = function (total) {
+  CloudInventoryApp.prototype.runAzureTestConnection = async function () {
+    this.hideError();
+    var creds = this.getAzureCredentials();
+    if (!creds.accessToken) {
+      this.showError('Paste an Azure management access token.');
+      return;
+    }
+    this.els.btnAzureTest.disabled = true;
+    try {
+      var scanner = this.getScannerFor('azure');
+      var result = await scanner.testConnection(creds);
+      if (result.success) {
+        this.connectionOk.azure = true;
+        this.renderAzureConnectionStatus(result);
+        if (this.els.btnAzureScan) {
+          this.els.btnAzureScan.disabled = false;
+        }
+        window.Utils.notify('Azure connection successful.', 'success');
+      } else {
+        this.clearConnectionStatus('azure');
+        this.showError(result.error || 'Connection failed.');
+      }
+    } catch (e) {
+      this.clearConnectionStatus('azure');
+      this.showError(e.message || String(e));
+    } finally {
+      this.els.btnAzureTest.disabled = false;
+    }
+  };
+
+  CloudInventoryApp.prototype.runGcpTestConnection = async function () {
+    this.hideError();
+    var creds = this.getGcpCredentials();
+    if (!creds.accessToken) {
+      this.showError('Paste a GCP access token.');
+      return;
+    }
+    this.els.btnGcpTest.disabled = true;
+    try {
+      var scanner = this.getScannerFor('gcp');
+      var result = await scanner.testConnection(creds);
+      if (result.success) {
+        this.connectionOk.gcp = true;
+        this.renderGcpConnectionStatus(result);
+        if (this.els.btnGcpScan) {
+          this.els.btnGcpScan.disabled = false;
+        }
+        window.Utils.notify('GCP token validated.', 'success');
+      } else {
+        this.clearConnectionStatus('gcp');
+        this.showError(result.error || 'Connection failed.');
+      }
+    } catch (e) {
+      this.clearConnectionStatus('gcp');
+      this.showError(e.message || String(e));
+    } finally {
+      this.els.btnGcpTest.disabled = false;
+    }
+  };
+
+  CloudInventoryApp.prototype.initScanProgress = function (total, message) {
     if (this.els.progressTotal) {
       this.els.progressTotal.textContent = String(total);
     }
@@ -228,13 +471,13 @@
       this.els.currentServiceName.textContent = 'Starting…';
     }
     if (this.els.currentServiceStatus) {
-      this.els.currentServiceStatus.textContent = 'Initializing scan';
+      this.els.currentServiceStatus.textContent = message || 'Initializing';
     }
     if (this.els.scanStatusTitle) {
       this.els.scanStatusTitle.textContent = 'Scanning…';
     }
     if (this.els.scanStatusMessage) {
-      this.els.scanStatusMessage.textContent = 'Enumerating AWS services across regions…';
+      this.els.scanStatusMessage.textContent = message || '';
     }
   };
 
@@ -254,10 +497,11 @@
     }
 
     var failed = 0;
-    if (this.scanner && this.scanner.results) {
-      var rkeys = Object.keys(this.scanner.results);
+    var scanner = this.getScannerFor(this.currentProvider);
+    if (this.currentProvider === 'aws' && scanner && scanner.results) {
+      var rkeys = Object.keys(scanner.results);
       for (var j = 0; j < rkeys.length; j++) {
-        var r = this.scanner.results[rkeys[j]];
+        var r = scanner.results[rkeys[j]];
         if (!r) {
           continue;
         }
@@ -288,28 +532,30 @@
     }
     if (this.els.currentServiceStatus) {
       this.els.currentServiceStatus.textContent =
-        'Finished ' + completed + ' / ' + total + ' services';
+        'Step ' + completed + ' / ' + total;
     }
   };
 
-  CloudInventoryApp.prototype.startScan = async function () {
+  CloudInventoryApp.prototype.startAwsScan = async function () {
     this.hideError();
-    if (!this.connectionOk) {
+    if (this.currentProvider !== 'aws') {
+      return;
+    }
+    if (!this.connectionOk.aws) {
       this.showError('Test connection first.');
       return;
     }
-    var creds = this.getCredentials();
+    var creds = this.getAwsCredentials();
     if (!creds.accessKeyId || !creds.secretAccessKey) {
       this.showError('Enter credentials.');
       return;
     }
-
     var catalog = window.AWS_SERVICES;
     var total = Object.keys(catalog).length;
-    this.initScanProgress(total);
+    this.initScanProgress(total, 'Enumerating AWS services across regions…');
     window.Utils.showLoading();
 
-    var scanner = this.getScanner();
+    var scanner = this.getScannerFor('aws');
     var self = this;
     scanner.onProgress = function (payload) {
       self.updateProgress(payload);
@@ -317,9 +563,7 @@
 
     try {
       var results = await scanner.scan(creds);
-      this.lastResults = results;
-      this.displayResults(results);
-      window.Utils.notify('Scan complete.', 'success');
+      this.finishScanSuccess('aws', results);
     } catch (e) {
       this.showError(e.message || String(e));
     } finally {
@@ -327,21 +571,140 @@
     }
   };
 
-  CloudInventoryApp.prototype.clearResults = function () {
-    this.lastResults = null;
-    if (this.els.resultsTree) {
-      this.els.resultsTree.innerHTML = '';
-      this.els.resultsTree.classList.add('hidden');
+  CloudInventoryApp.prototype.startAzureScan = async function () {
+    this.hideError();
+    if (!this.connectionOk.azure) {
+      this.showError('Test connection first.');
+      return;
     }
-    if (this.els.resultsPlaceholder) {
-      this.els.resultsPlaceholder.classList.remove('hidden');
+    var creds = this.getAzureCredentials();
+    if (!creds.accessToken) {
+      this.showError('Paste a token.');
+      return;
     }
-    if (this.els.btnClear) {
-      this.els.btnClear.classList.add('hidden');
+    this.initScanProgress(AZURE_STEPS, 'Azure ARM inventory (subscriptions → resources)…');
+    window.Utils.showLoading();
+
+    var scanner = this.getScannerFor('azure');
+    var self = this;
+    scanner.onProgress = function (payload) {
+      self.updateProgress(payload);
+    };
+
+    try {
+      var results = await scanner.scan(creds);
+      this.finishScanSuccess('azure', results);
+    } catch (e) {
+      this.showError(e.message || String(e));
+    } finally {
+      window.Utils.hideLoading();
     }
   };
 
-  CloudInventoryApp.prototype.displayResults = function (results) {
+  CloudInventoryApp.prototype.startGcpScan = async function () {
+    this.hideError();
+    if (!this.connectionOk.gcp) {
+      this.showError('Test connection first.');
+      return;
+    }
+    var creds = this.getGcpCredentials();
+    if (!creds.accessToken) {
+      this.showError('Paste a token.');
+      return;
+    }
+    this.initScanProgress(GCP_STEPS, 'GCP: projects, Storage buckets, Cloud SQL…');
+    window.Utils.showLoading();
+
+    var scanner = this.getScannerFor('gcp');
+    var self = this;
+    scanner.onProgress = function (payload) {
+      self.updateProgress(payload);
+    };
+
+    try {
+      var results = await scanner.scan(creds);
+      this.finishScanSuccess('gcp', results);
+    } catch (e) {
+      this.showError(e.message || String(e));
+    } finally {
+      window.Utils.hideLoading();
+    }
+  };
+
+  CloudInventoryApp.prototype.finishScanSuccess = function (provider, results) {
+    this.lastResults[provider] = results;
+    window.Utils.saveScanResults(provider, results);
+    this.displayResults(results, provider);
+    this.updateSavedButtonVisibility();
+    this.updateExportButtons();
+    window.Utils.notify('Scan complete.', 'success');
+  };
+
+  CloudInventoryApp.prototype.updateSavedButtonVisibility = function () {
+    if (!this.els.btnLoadSaved) {
+      return;
+    }
+    var has = window.Utils.hasSavedScan(this.currentProvider);
+    this.els.btnLoadSaved.classList.toggle('hidden', !has);
+  };
+
+  CloudInventoryApp.prototype.updateExportButtons = function () {
+    var has = !!this.lastResults[this.currentProvider];
+    if (this.els.btnExportJson) {
+      this.els.btnExportJson.classList.toggle('hidden', !has);
+    }
+    if (this.els.btnExportCsv) {
+      this.els.btnExportCsv.classList.toggle('hidden', !has);
+    }
+    if (this.els.btnClear) {
+      this.els.btnClear.classList.toggle('hidden', !has);
+    }
+  };
+
+  CloudInventoryApp.prototype.loadSavedResults = function () {
+    var wrapped = window.Utils.loadScanResults(this.currentProvider);
+    if (!wrapped || !wrapped.data) {
+      window.Utils.notify('No saved scan for this provider.', 'info');
+      return;
+    }
+    this.lastResults[this.currentProvider] = wrapped.data;
+    this.displayResults(wrapped.data, this.currentProvider);
+    this.updateExportButtons();
+    window.Utils.notify('Loaded scan from ' + (wrapped.savedAt || 'storage'), 'success');
+  };
+
+  CloudInventoryApp.prototype.exportJson = function () {
+    var data = this.lastResults[this.currentProvider];
+    if (!data) {
+      return;
+    }
+    var body = JSON.stringify(data, null, 2);
+    var name =
+      'cloud-inventory-' + this.currentProvider + '-' + new Date().toISOString().slice(0, 10) + '.json';
+    window.Utils.downloadFile(body, name, 'application/json');
+  };
+
+  CloudInventoryApp.prototype.exportCsv = function () {
+    var data = this.lastResults[this.currentProvider];
+    if (!data) {
+      return;
+    }
+    var csv = window.Utils.resultsToCsv(this.currentProvider, data);
+    var name =
+      'cloud-inventory-' + this.currentProvider + '-' + new Date().toISOString().slice(0, 10) + '.csv';
+    window.Utils.downloadFile(csv, name, 'text/csv;charset=utf-8');
+  };
+
+  CloudInventoryApp.prototype.clearResults = function () {
+    this.lastResults[this.currentProvider] = null;
+    window.Utils.clearSavedScan(this.currentProvider);
+    this.clearResultsDomOnly();
+    this.updateSavedButtonVisibility();
+    this.updateExportButtons();
+  };
+
+  CloudInventoryApp.prototype.displayResults = function (results, providerHint) {
+    var provider = providerHint || this.currentProvider;
     if (!this.els.resultsTree || !this.els.resultsPlaceholder) {
       return;
     }
@@ -350,9 +713,28 @@
     if (this.els.btnClear) {
       this.els.btnClear.classList.remove('hidden');
     }
+    if (this.els.btnExportJson) {
+      this.els.btnExportJson.classList.remove('hidden');
+    }
+    if (this.els.btnExportCsv) {
+      this.els.btnExportCsv.classList.remove('hidden');
+    }
     this.els.resultsTree.innerHTML = '';
 
-    var metaKeys = { account_info: true, scan_timing: true };
+    var metaKeys = {
+      account_info: true,
+      scan_timing: true,
+      provider: true,
+      cors_note: true
+    };
+
+    if (results.cors_note && provider === 'gcp') {
+      var note = document.createElement('p');
+      note.className = 'cors-hint';
+      note.textContent = results.cors_note;
+      this.els.resultsTree.appendChild(note);
+    }
+
     var keys = Object.keys(results).filter(function (k) {
       return !metaKeys[k];
     });
@@ -371,18 +753,21 @@
       btn.setAttribute('aria-expanded', 'false');
       btn.innerHTML =
         '<span class="result-card-title">Scan summary</span>' +
-        '<span class="result-card-meta">Account / timing</span>';
+        '<span class="result-card-meta">Timing / account</span>';
       var body = document.createElement('div');
       body.className = 'result-card-body hidden';
       var pre = document.createElement('pre');
-      pre.textContent = JSON.stringify(
-        {
-          account_info: results.account_info,
-          scan_timing: results.scan_timing
-        },
-        null,
-        2
-      );
+      var sumObj = {};
+      if (results.account_info) {
+        sumObj.account_info = results.account_info;
+      }
+      if (results.scan_timing) {
+        sumObj.scan_timing = results.scan_timing;
+      }
+      if (results.provider) {
+        sumObj.provider = results.provider;
+      }
+      pre.textContent = JSON.stringify(sumObj, null, 2);
       body.appendChild(pre);
       btn.addEventListener('click', function () {
         body.classList.toggle('hidden');
@@ -401,7 +786,12 @@
     var title = (data && data.name) || key;
     var hasError = !!(data && data.error);
     var errCount = data && data.errors && data.errors.length ? data.errors.length : 0;
-    var totalRes = data && typeof data.totalResources === 'number' ? data.totalResources : 0;
+    var totalRes =
+      data && typeof data.totalResources === 'number'
+        ? data.totalResources
+        : data && data.items && Array.isArray(data.items)
+          ? data.items.length
+          : 0;
 
     var header = document.createElement('button');
     header.type = 'button';

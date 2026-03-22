@@ -116,6 +116,85 @@
     }
 
     var resourceKeys = [
+      'DocumentClassifierSummaries',
+      'DomainStatusList',
+      'Protections',
+      'meshes',
+      'bots',
+      'Applications',
+      'CertificateSummaryList',
+      'CertificateList',
+      'BackupVaultList',
+      'BackupPlansList',
+      'BackupSelectionsList',
+      'StackSummaries',
+      'StackSetSummaries',
+      'VaultList',
+      'Keys',
+      'Aliases',
+      'SecretList',
+      'Repositories',
+      'FileSystems',
+      'StreamNames',
+      'Streams',
+      'NotebookInstances',
+      'TrainingJobSummaries',
+      'ModelSummaries',
+      'Endpoints',
+      'HyperParameterTuningJobSummaries',
+      'ProcessingJobSummaries',
+      'DomainStatusList',
+      'DomainNames',
+      'DomainNameList',
+      'ResolverEndpoints',
+      'ResolverRules',
+      'ResolverRuleAssociations',
+      'Bots',
+      'Intents',
+      'SlotTypes',
+      'EventBuses',
+      'Connections',
+      'Archives',
+      'StateMachines',
+      'Activities',
+      'DeliveryStreamNames',
+      'Projects',
+      'Applications',
+      'Pipelines',
+      'Vaults',
+      'Databases',
+      'Crawlers',
+      'Jobs',
+      'Triggers',
+      'DevEndpoints',
+      'DetectorIds',
+      'WebACLs',
+      'WebACLSummaries',
+      'Rules',
+      'ByteMatchSets',
+      'Namespaces',
+      'Services',
+      'Portfolios',
+      'ProductViewDetails',
+      'ProductViewSummaries',
+      'Identities',
+      'ConfigurationSets',
+      'Templates',
+      'Subscriptions',
+      'PlatformApplications',
+      'Gateways',
+      'FileSharesInfo',
+      'Volumes',
+      'Domains',
+      'Operations',
+      'Roots',
+      'Accounts',
+      'Policies',
+      'Ledgers',
+      'RobotSummaries',
+      'SimulationJobSummaries',
+      'DeploymentJobSummaries',
+      'Lexicons',
       'Reservations',
       'Functions',
       'DBInstances',
@@ -124,6 +203,7 @@
       'Users',
       'Roles',
       'Policies',
+      'Groups',
       'Vpcs',
       'Subnets',
       'SecurityGroups',
@@ -132,13 +212,98 @@
       'Tables',
       'Clusters',
       'Topics',
-      'Keys',
       'HostedZones',
+      'HealthChecks',
       'MetricAlarms',
       'Alarms',
       'Distributions',
       'Rules',
-      'Queues'
+      'Queues',
+      'LogGroups',
+      'RestApis',
+      'Items',
+      'ApiKeys',
+      'ClientCertificates',
+      'DomainNames',
+      'WorkGroups',
+      'NamedQueryIds',
+      'DataCatalogsSummary',
+      'AutoScalingGroups',
+      'LaunchConfigurations',
+      'Policies',
+      'ScheduledActions',
+      'JobQueues',
+      'ComputeEnvironments',
+      'JobDefinitionList',
+      'ReplicationInstances',
+      'Endpoints',
+      'ReplicationSubnetGroups',
+      'Directories',
+      'Trusts',
+      'BackupSummaries',
+      'GlobalTables',
+      'ContributorInsightsSummaries',
+      'Addresses',
+      'NatGateways',
+      'InternetGateways',
+      'Snapshots',
+      'NetworkAcls',
+      'RouteTables',
+      'VpcPeeringConnections',
+      'TransitGateways',
+      'NetworkInterfaces',
+      'CacheClusters',
+      'ReplicationGroups',
+      'CacheSubnetGroups',
+      'EnvironmentDescriptions',
+      'ApplicationDescriptions',
+      'LoadBalancerDescriptions',
+      'LoadBalancers',
+      'TargetGroups',
+      'SecurityConfigurations',
+      'Bridges',
+      'Flows',
+      'GatewayList',
+      'Brokers',
+      'Configurations',
+      'Environments',
+      'Stacks',
+      'UserProfiles',
+      'Applications',
+      'Bots',
+      'Things',
+      'Policies',
+      'ThingGroups',
+      'Jobs',
+      'Certificates',
+      'ClassificationJobs',
+      'Buckets',
+      'Servers',
+      'Users',
+      'Workspaces',
+      'WorkspaceBundles',
+      'WorkspaceDirectories',
+      'SamplingRuleRecords',
+      'TagLists',
+      'Protections',
+      'AttackSummaries',
+      'JobsList',
+      'AddressList',
+      'ResourceGroups',
+      'ResourceShareList',
+      'Apps',
+      'TranscriptionJobs',
+      'Vocabularies',
+      'Servers',
+      'UsersList',
+      'AssessmentTargets',
+      'RulesPackages',
+      'AssessmentRuns',
+      'FirewallRuleGroups',
+      'FirewallPolicies',
+      'FirewallDomainLists',
+      'FirewallRuleGroupAssociations',
+      'buckets'
     ];
 
     for (var i = 0; i < resourceKeys.length; i++) {
@@ -202,6 +367,14 @@
     return regionResult;
   };
 
+  AWSScanner.prototype.getScanConfig = function () {
+    var c = window.AWS_SCAN_CONFIG || {};
+    return {
+      concurrentServices: typeof c.concurrentServices === 'number' ? c.concurrentServices : 6,
+      concurrentRegions: typeof c.concurrentRegions === 'number' ? c.concurrentRegions : 10
+    };
+  };
+
   AWSScanner.prototype.scanService = async function (serviceKey, def) {
     var regions = this.getRegionsForService(serviceKey, def);
     if (regions.length === 0) {
@@ -215,13 +388,7 @@
       return;
     }
 
-    var regionPromises = regions.map(
-      function (r) {
-        return this.scanServiceInRegion(serviceKey, def, r);
-      }.bind(this)
-    );
-    var settled = await Promise.allSettled(regionPromises);
-
+    var regionBatch = this.getScanConfig().concurrentRegions;
     var serviceResult = {
       name: def.name,
       category: def.category,
@@ -230,22 +397,34 @@
       errors: []
     };
 
-    for (var j = 0; j < settled.length; j++) {
-      var reg = regions[j];
-      var outcome = settled[j];
-      if (outcome.status === 'fulfilled') {
-        var val = outcome.value;
-        serviceResult.regions[reg] = val;
-        serviceResult.totalResources += val.totalResources;
-        if (val.errors && val.errors.length) {
-          for (var e = 0; e < val.errors.length; e++) {
-            serviceResult.errors.push(reg + ': ' + val.errors[e]);
+    for (var start = 0; start < regions.length; start += regionBatch) {
+      var slice = regions.slice(start, start + regionBatch);
+      var settled = await Promise.allSettled(
+        slice.map(
+          function (r) {
+            return this.scanServiceInRegion(serviceKey, def, r);
+          }.bind(this)
+        )
+      );
+
+      for (var j = 0; j < settled.length; j++) {
+        var reg = slice[j];
+        var outcome = settled[j];
+        if (outcome.status === 'fulfilled') {
+          var val = outcome.value;
+          serviceResult.regions[reg] = val;
+          serviceResult.totalResources += val.totalResources;
+          if (val.errors && val.errors.length) {
+            for (var e = 0; e < val.errors.length; e++) {
+              serviceResult.errors.push(reg + ': ' + val.errors[e]);
+            }
           }
+        } else {
+          var reason =
+            outcome.reason && outcome.reason.message ? outcome.reason.message : String(outcome.reason);
+          serviceResult.regions[reg] = { error: reason };
+          serviceResult.errors.push(reg + ': ' + reason);
         }
-      } else {
-        var reason = outcome.reason && outcome.reason.message ? outcome.reason.message : String(outcome.reason);
-        serviceResult.regions[reg] = { error: reason };
-        serviceResult.errors.push(reg + ': ' + reason);
       }
     }
 
@@ -284,6 +463,7 @@
     var serviceKeys = Object.keys(catalog);
     var total = serviceKeys.length;
     var self = this;
+    var svcBatch = this.getScanConfig().concurrentServices;
 
     var runOne = async function (key) {
       var def = catalog[key];
@@ -302,22 +482,25 @@
     };
 
     var finished = 0;
-    var promises = serviceKeys.map(function (key) {
-      var def = catalog[key];
-      return runOne(key).then(function () {
-        finished++;
-        if (typeof self.onProgress === 'function') {
-          self.onProgress({
-            serviceKey: key,
-            name: def.name,
-            completed: finished,
-            total: total
+    for (var off = 0; off < serviceKeys.length; off += svcBatch) {
+      var chunk = serviceKeys.slice(off, off + svcBatch);
+      await Promise.all(
+        chunk.map(function (key) {
+          var def = catalog[key];
+          return runOne(key).then(function () {
+            finished++;
+            if (typeof self.onProgress === 'function') {
+              self.onProgress({
+                serviceKey: key,
+                name: def.name,
+                completed: finished,
+                total: total
+              });
+            }
           });
-        }
-      });
-    });
-
-    await Promise.all(promises);
+        })
+      );
+    }
 
     var scanEnd = Date.now();
     this.scanTiming = {

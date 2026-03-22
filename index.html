@@ -11,19 +11,20 @@
   <div class="app-shell">
     <header class="app-header">
       <h1>Cloud Inventory</h1>
-      <p class="tagline">Browser-only AWS resource discovery</p>
+      <p class="tagline">Browser-only HTML/CSS/JS — no Node, npm, bundlers, or ES modules. Load scripts via <code>&lt;script src&gt;</code> only.</p>
       <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode">Dark</button>
     </header>
 
     <nav class="provider-tabs" role="tablist" aria-label="Cloud provider">
       <button type="button" class="provider-tab active" data-provider="aws" role="tab" aria-selected="true">AWS</button>
-      <button type="button" class="provider-tab disabled" data-provider="azure" disabled title="Coming in a later phase">Azure</button>
-      <button type="button" class="provider-tab disabled" data-provider="gcp" disabled title="Coming in a later phase">GCP</button>
+      <button type="button" class="provider-tab" data-provider="azure" role="tab" aria-selected="false">Azure</button>
+      <button type="button" class="provider-tab" data-provider="gcp" role="tab" aria-selected="false">GCP</button>
     </nav>
 
     <main class="main-content">
-      <section class="panel credential-panel" aria-labelledby="aws-creds-heading">
-        <h2 id="aws-creds-heading">Credentials</h2>
+      <section id="panel-aws" class="panel credential-panel panel-provider" data-provider="aws" aria-labelledby="aws-creds-heading">
+        <h2 id="aws-creds-heading">AWS credentials</h2>
+        <p class="help-text">Uses AWS SDK v2 from CDN in this page. Keys stay in your browser.</p>
         <form id="aws-form" class="credential-form" novalidate>
           <div class="form-group">
             <label for="aws-access-key">Access Key ID</label>
@@ -42,17 +43,59 @@
             <button type="submit" class="btn btn-primary" id="btn-start-scan" disabled>Start scan</button>
           </div>
         </form>
-
-        <div id="connection-status" class="connection-status hidden" role="status" aria-live="polite"></div>
-        <div id="app-error" class="app-error hidden" role="alert"></div>
+        <div id="connection-status-aws" class="connection-status hidden" role="status" aria-live="polite"></div>
       </section>
+
+      <section id="panel-azure" class="panel credential-panel panel-provider hidden" data-provider="azure" aria-labelledby="azure-creds-heading">
+        <h2 id="azure-creds-heading">Azure ARM token</h2>
+        <p class="help-text">Paste a management token from Azure CLI (no MSAL in this app — raw <code>fetch</code> only):</p>
+        <pre class="cli-hint" aria-label="Azure CLI">az account get-access-token --resource https://management.azure.com</pre>
+        <p class="cors-hint"><strong>CORS:</strong> ARM may block some browser origins. If requests fail, try a static host or localhost per your tenant/policy.</p>
+        <form id="azure-form" class="credential-form" novalidate>
+          <div class="form-group">
+            <label for="azure-access-token">Bearer access token</label>
+            <textarea id="azure-access-token" class="token-input" rows="4" autocomplete="off" placeholder="eyJ0eXAi..." required></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" id="btn-azure-test">Test connection</button>
+            <button type="submit" class="btn btn-primary" id="btn-azure-scan" disabled>Start scan</button>
+          </div>
+        </form>
+        <div id="connection-status-azure" class="connection-status hidden" role="status" aria-live="polite"></div>
+      </section>
+
+      <section id="panel-gcp" class="panel credential-panel panel-provider hidden" data-provider="gcp" aria-labelledby="gcp-creds-heading">
+        <h2 id="gcp-creds-heading">GCP OAuth access token</h2>
+        <p class="help-text">Paste an access token (no <code>googleapis</code> npm package — REST + <code>fetch</code> only):</p>
+        <pre class="cli-hint" aria-label="gcloud">gcloud auth print-access-token</pre>
+        <p class="cors-hint"><strong>CORS:</strong> Many Google Cloud APIs restrict browser origins. Storage/SQL/CRM may behave differently — validate from your deployment host.</p>
+        <form id="gcp-form" class="credential-form" novalidate>
+          <div class="form-group">
+            <label for="gcp-access-token">Bearer access token</label>
+            <textarea id="gcp-access-token" class="token-input" rows="4" autocomplete="off" placeholder="ya29...." required></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" id="btn-gcp-test">Test connection</button>
+            <button type="submit" class="btn btn-primary" id="btn-gcp-scan" disabled>Start scan</button>
+          </div>
+        </form>
+        <div id="connection-status-gcp" class="connection-status hidden" role="status" aria-live="polite"></div>
+      </section>
+
+      <div id="app-error" class="app-error hidden" role="alert"></div>
 
       <section id="scan-results" class="results-section panel" aria-label="Scan results">
         <div class="results-header">
           <h2>Results</h2>
-          <button type="button" class="btn btn-ghost hidden" id="btn-clear-results">Clear</button>
+          <div class="results-actions">
+            <button type="button" class="btn btn-ghost hidden" id="btn-load-saved">Load saved</button>
+            <button type="button" class="btn btn-ghost hidden" id="btn-export-json">Export JSON</button>
+            <button type="button" class="btn btn-ghost hidden" id="btn-export-csv">Export CSV</button>
+            <button type="button" class="btn btn-ghost hidden" id="btn-clear-results">Clear</button>
+          </div>
         </div>
-        <p class="results-placeholder" id="results-placeholder">Run a scan to see resources per service.</p>
+        <p class="storage-hint"><strong>Storage:</strong> Last scan results (no secrets) can be saved in <code>localStorage</code> for this browser only.</p>
+        <p class="results-placeholder" id="results-placeholder">Run a scan to see resources.</p>
         <div id="results-tree" class="results-tree hidden"></div>
       </section>
     </main>
@@ -62,14 +105,14 @@
     <div class="loading-content">
       <div class="spinner" aria-hidden="true"></div>
       <h3 id="scan-status-title">Scanning…</h3>
-      <p id="scan-status-message">Enumerating AWS services…</p>
+      <p id="scan-status-message">Working…</p>
 
       <div class="progress-container">
         <div class="progress-bar">
           <div id="progress-fill" class="progress-fill"></div>
         </div>
         <div class="progress-text">
-          <span id="progress-current">0</span>/<span id="progress-total">0</span> services
+          <span id="progress-current">0</span>/<span id="progress-total">0</span> steps
           (<span id="progress-percentage">0%</span>)
         </div>
       </div>
@@ -102,6 +145,8 @@
   <script src="js/core/utils.js"></script>
   <script src="js/core/services.js"></script>
   <script src="js/providers/aws.js"></script>
+  <script src="js/providers/azure.js"></script>
+  <script src="js/providers/gcp.js"></script>
   <script src="js/app.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function () {
