@@ -220,7 +220,7 @@
       category: 'Monitoring',
       global: false,
       sdkClass: 'CloudWatch',
-      apis: ['describeAlarms', 'listDashboards', 'listMetrics']
+      apis: ['describeAlarms', 'listDashboards']
     },
     cloudwatchevents: {
       name: 'CloudWatch Events / EventBridge',
@@ -401,7 +401,7 @@
         'describeNatGateways',
         'describeInternetGateways',
         'describeVolumes',
-        'describeSnapshots',
+        { api: 'describeSnapshots', params: { OwnerIds: ['self'] } },
         'describeNetworkAcls',
         'describeRouteTables',
         'describeVpcPeeringConnections',

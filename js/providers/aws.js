@@ -243,17 +243,18 @@
     );
   };
 
-  AWSScanner.prototype.invokeApiAdaptive = async function (client, api) {
+  AWSScanner.prototype.invokeApiAdaptive = async function (client, api, params) {
     var method = client[api];
     if (typeof method !== 'function') {
       throw new Error('API not found on client: ' + api);
     }
+    var callParams = params && typeof params === 'object' ? params : {};
     var attempt = 0;
     var lastErr = null;
     while (attempt < this.maxApiAttempts) {
       attempt++;
       try {
-        var p = method.call(client, {}).promise();
+        var p = method.call(client, callParams).promise();
         var response = await this.promiseWithTimeout(p, this.requestTimeoutMs);
         this.easeTimeoutAfterSuccess();
         return response;
@@ -576,16 +577,24 @@
     };
 
     for (var i = 0; i < def.apis.length; i++) {
-      var api = def.apis[i];
+      var entry = def.apis[i];
+      var apiName, apiParams;
+      if (typeof entry === 'object' && entry !== null && entry.api) {
+        apiName = entry.api;
+        apiParams = entry.params || {};
+      } else {
+        apiName = entry;
+        apiParams = {};
+      }
       try {
-        var response = await this.invokeApiAdaptive(client, api);
-        var resources = this.extractResources(response, api);
-        regionResult.apis[api] = resources;
+        var response = await this.invokeApiAdaptive(client, apiName, apiParams);
+        var resources = this.extractResources(response, apiName);
+        regionResult.apis[apiName] = resources;
         regionResult.totalResources += this.countResources(resources);
       } catch (err) {
         var msg = err.message || String(err);
-        regionResult.apis[api] = { error: msg };
-        regionResult.errors.push(api + ': ' + msg);
+        regionResult.apis[apiName] = { error: msg };
+        regionResult.errors.push(apiName + ': ' + msg);
       }
     }
 
