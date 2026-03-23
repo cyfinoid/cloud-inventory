@@ -2,10 +2,11 @@
   'use strict';
 
   var DB_NAME = 'cloud-inventory-db';
-  var DB_VERSION = 1;
+  var DB_VERSION = 2;
   var STORE_NAME = 'scans';
   var LEGACY_PREFIX = 'cloud-inventory-scan-';
   var KNOWN_PROVIDERS = ['aws', 'azure', 'gcp'];
+  var MAX_SCANS_PER_PROVIDER = 5;
 
   var dbPromise = null;
 
@@ -27,9 +28,12 @@
       };
       req.onupgradeneeded = function (ev) {
         var db = ev.target.result;
-        if (!db.objectStoreNames.contains(STORE_NAME)) {
-          db.createObjectStore(STORE_NAME, { keyPath: 'provider' });
+        if (db.objectStoreNames.contains(STORE_NAME)) {
+          db.deleteObjectStore(STORE_NAME);
         }
+        var store = db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+        store.createIndex('provider', 'provider', { unique: false });
+        store.createIndex('savedAt', 'savedAt', { unique: false });
       };
     }).then(function (db) {
       if (!db) {
@@ -60,11 +64,13 @@
           try {
             var parsed = JSON.parse(raw);
             if (parsed && typeof parsed === 'object' && parsed.data) {
+              var ts = parsed.savedAt || new Date().toISOString();
               toMigrate.push({
                 legacyKey: key,
                 record: {
+                  id: prov + '_' + ts,
                   provider: prov,
-                  savedAt: parsed.savedAt || new Date().toISOString(),
+                  savedAt: ts,
                   data: parsed.data
                 }
               });
@@ -109,31 +115,57 @@
     });
   }
 
+  /** Trim oldest scans for a provider to keep at most MAX_SCANS_PER_PROVIDER. */
+  function trimOldScans(db, provider) {
+    return new Promise(function (resolve) {
+      var tx = db.transaction(STORE_NAME, 'readwrite');
+      var store = tx.objectStore(STORE_NAME);
+      var idx = store.index('provider');
+      var req = idx.getAll(provider);
+      req.onsuccess = function () {
+        var recs = req.result || [];
+        if (recs.length <= MAX_SCANS_PER_PROVIDER) {
+          resolve();
+          return;
+        }
+        recs.sort(function (a, b) {
+          return a.savedAt < b.savedAt ? -1 : a.savedAt > b.savedAt ? 1 : 0;
+        });
+        var toDelete = recs.slice(0, recs.length - MAX_SCANS_PER_PROVIDER);
+        for (var i = 0; i < toDelete.length; i++) {
+          store.delete(toDelete[i].id);
+        }
+        resolve();
+      };
+      req.onerror = function () {
+        resolve();
+      };
+    });
+  }
+
   function fallbackSave(provider, results) {
     return Promise.resolve(window.Utils && window.Utils.saveScanResults(provider, results));
   }
 
-  function fallbackLoad(provider) {
-    return Promise.resolve(
-      window.Utils && window.Utils.loadScanResults ? window.Utils.loadScanResults(provider) : null
-    );
-  }
-
-  function fallbackHas(provider) {
-    return Promise.resolve(
-      !!(window.Utils && window.Utils.hasSavedScan && window.Utils.hasSavedScan(provider))
-    );
-  }
-
-  function fallbackRemove(provider) {
+  function fallbackList() {
+    var out = [];
     try {
-      if (window.Utils && window.Utils.clearSavedScan) {
-        window.Utils.clearSavedScan(provider);
+      if (!window.localStorage) return out;
+      for (var i = 0; i < KNOWN_PROVIDERS.length; i++) {
+        var prov = KNOWN_PROVIDERS[i];
+        var raw = localStorage.getItem(LEGACY_PREFIX + prov);
+        if (!raw) continue;
+        var p = JSON.parse(raw);
+        if (p && p.data) {
+          out.push({
+            id: prov + '_legacy',
+            provider: prov,
+            savedAt: p.savedAt || 'unknown'
+          });
+        }
       }
-    } catch (e) {
-      /* ignore */
-    }
-    return Promise.resolve();
+    } catch (e) { /* ignore */ }
+    return out;
   }
 
   window.ScanStorage = {
@@ -143,124 +175,104 @@
       });
     },
 
+    /**
+     * Save a scan, auto-generate an ID from provider + timestamp.
+     * Returns the record's id.
+     */
     save: function (provider, results) {
+      var ts = new Date().toISOString();
+      var id = (provider || 'unknown') + '_' + ts;
+      var record = {
+        id: id,
+        provider: provider || 'unknown',
+        savedAt: ts,
+        data: results
+      };
       return openDb()
         .then(function (db) {
           if (!db) {
-            return fallbackSave(provider, results);
+            fallbackSave(provider, results);
+            return id;
           }
           return new Promise(function (resolve) {
             var tx = db.transaction(STORE_NAME, 'readwrite');
             var store = tx.objectStore(STORE_NAME);
-            var record = {
-              provider: provider || 'unknown',
-              savedAt: new Date().toISOString(),
-              data: results
-            };
             var req = store.put(record);
             req.onsuccess = function () {
-              resolve(true);
-            };
-            req.onerror = function () {
-              fallbackSave(provider, results).then(resolve);
-            };
-          });
-        })
-        .catch(function () {
-          return fallbackSave(provider, results);
-        });
-    },
-
-    load: function (provider) {
-      return openDb()
-        .then(function (db) {
-          if (!db) {
-            return fallbackLoad(provider);
-          }
-          return new Promise(function (resolve) {
-            var tx = db.transaction(STORE_NAME, 'readonly');
-            var store = tx.objectStore(STORE_NAME);
-            var req = store.get(provider || 'unknown');
-            req.onsuccess = function () {
-              var rec = req.result;
-              if (!rec || !rec.data) {
-                fallbackLoad(provider).then(resolve);
-                return;
-              }
-              resolve({
-                provider: rec.provider,
-                savedAt: rec.savedAt,
-                data: rec.data
+              trimOldScans(db, provider).then(function () {
+                resolve(id);
               });
             };
             req.onerror = function () {
-              fallbackLoad(provider).then(resolve);
+              fallbackSave(provider, results);
+              resolve(id);
             };
           });
         })
         .catch(function () {
-          return fallbackLoad(provider);
+          fallbackSave(provider, results);
+          return id;
         });
     },
 
-    has: function (provider) {
+    /** Load a specific scan by id. */
+    load: function (id) {
+      return openDb()
+        .then(function (db) {
+          if (!db) return null;
+          return new Promise(function (resolve) {
+            var tx = db.transaction(STORE_NAME, 'readonly');
+            var store = tx.objectStore(STORE_NAME);
+            var req = store.get(id);
+            req.onsuccess = function () {
+              resolve(req.result || null);
+            };
+            req.onerror = function () {
+              resolve(null);
+            };
+          });
+        })
+        .catch(function () {
+          return null;
+        });
+    },
+
+    /** List saved scans for a provider (metadata only, no data payload). */
+    list: function (provider) {
       return openDb()
         .then(function (db) {
           if (!db) {
-            return fallbackHas(provider);
+            return fallbackList().filter(function (r) {
+              return r.provider === provider;
+            });
           }
           return new Promise(function (resolve) {
             var tx = db.transaction(STORE_NAME, 'readonly');
             var store = tx.objectStore(STORE_NAME);
-            var req = store.get(provider || 'unknown');
+            var idx = store.index('provider');
+            var req = idx.getAll(provider);
             req.onsuccess = function () {
-              resolve(!!(req.result && req.result.data));
-            };
-            req.onerror = function () {
-              resolve(fallbackHas(provider));
-            };
-          });
-        })
-        .catch(function () {
-          return fallbackHas(provider);
-        });
-    },
-
-    remove: function (provider) {
-      return openDb()
-        .then(function (db) {
-          if (!db) {
-            return fallbackRemove(provider);
-          }
-          return new Promise(function (resolve) {
-            var tx = db.transaction(STORE_NAME, 'readwrite');
-            var store = tx.objectStore(STORE_NAME);
-            var req = store.delete(provider || 'unknown');
-            req.onsuccess = function () {
-              resolve();
-            };
-            req.onerror = function () {
-              fallbackRemove(provider).then(resolve);
-            };
-          });
-        })
-        .catch(function () {
-          return fallbackRemove(provider);
-        });
-    },
-
-    listAll: function () {
-      return openDb()
-        .then(function (db) {
-          if (!db) {
-            return Promise.resolve([]);
-          }
-          return new Promise(function (resolve) {
-            var tx = db.transaction(STORE_NAME, 'readonly');
-            var store = tx.objectStore(STORE_NAME);
-            var req = store.getAll();
-            req.onsuccess = function () {
-              resolve(req.result || []);
+              var recs = req.result || [];
+              recs.sort(function (a, b) {
+                return a.savedAt > b.savedAt ? -1 : a.savedAt < b.savedAt ? 1 : 0;
+              });
+              resolve(
+                recs.map(function (r) {
+                  var mode = '';
+                  var services = '';
+                  if (r.data && r.data.scan_timing) {
+                    mode = r.data.scan_timing.scanMode || '';
+                    services = r.data.scan_timing.servicesInPlan || r.data.scan_timing.servicesScanned || '';
+                  }
+                  return {
+                    id: r.id,
+                    provider: r.provider,
+                    savedAt: r.savedAt,
+                    scanMode: mode,
+                    servicesCount: services
+                  };
+                })
+              );
             };
             req.onerror = function () {
               resolve([]);
@@ -270,6 +282,51 @@
         .catch(function () {
           return [];
         });
+    },
+
+    /** Delete a specific scan by id. */
+    remove: function (id) {
+      return openDb()
+        .then(function (db) {
+          if (!db) return;
+          return new Promise(function (resolve) {
+            var tx = db.transaction(STORE_NAME, 'readwrite');
+            var store = tx.objectStore(STORE_NAME);
+            var req = store.delete(id);
+            req.onsuccess = function () {
+              resolve();
+            };
+            req.onerror = function () {
+              resolve();
+            };
+          });
+        })
+        .catch(function () {});
+    },
+
+    /** Delete ALL scans for a provider. */
+    removeAll: function (provider) {
+      return openDb()
+        .then(function (db) {
+          if (!db) return;
+          return new Promise(function (resolve) {
+            var tx = db.transaction(STORE_NAME, 'readwrite');
+            var store = tx.objectStore(STORE_NAME);
+            var idx = store.index('provider');
+            var req = idx.getAll(provider);
+            req.onsuccess = function () {
+              var recs = req.result || [];
+              for (var i = 0; i < recs.length; i++) {
+                store.delete(recs[i].id);
+              }
+              resolve();
+            };
+            req.onerror = function () {
+              resolve();
+            };
+          });
+        })
+        .catch(function () {});
     }
   };
 })();

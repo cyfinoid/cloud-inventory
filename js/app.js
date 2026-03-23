@@ -566,13 +566,8 @@
     this.setupEventListeners();
     this.switchProvider(this.currentProvider);
     this.syncAwsDeepRegionRow();
-    var self = this;
     if (window.ScanStorage && window.ScanStorage.open) {
-      window.ScanStorage.open().then(function () {
-        self.updateSavedButtonVisibility();
-      });
-    } else {
-      this.updateSavedButtonVisibility();
+      window.ScanStorage.open();
     }
   };
 
@@ -606,7 +601,13 @@
     this.els.btnClear = document.getElementById('btn-clear-results');
     this.els.btnExportJson = document.getElementById('btn-export-json');
     this.els.btnExportCsv = document.getElementById('btn-export-csv');
-    this.els.btnLoadSaved = document.getElementById('btn-load-saved');
+    this.els.btnSavedScans = document.getElementById('btn-saved-scans');
+    this.els.btnImportJson = document.getElementById('btn-import-json');
+    this.els.importJsonInput = document.getElementById('import-json-input');
+    this.els.scanListPanel = document.getElementById('scan-list-panel');
+    this.els.scanListProvider = document.getElementById('scan-list-provider');
+    this.els.scanListBody = document.getElementById('scan-list-body');
+    this.els.btnCloseScanList = document.getElementById('btn-close-scan-list');
     this.els.themeToggle = document.getElementById('theme-toggle');
 
     this.els.progressFill = document.getElementById('progress-fill');
@@ -706,7 +707,7 @@
     }
     this.hideError();
     this.refreshResultsView();
-    this.updateSavedButtonVisibility();
+    this.closeScanList();
     this.updateExportButtons();
   };
 
@@ -897,9 +898,27 @@
         self.exportCsv();
       });
     }
-    if (this.els.btnLoadSaved) {
-      this.els.btnLoadSaved.addEventListener('click', function () {
-        self.loadSavedResults();
+    if (this.els.btnSavedScans) {
+      this.els.btnSavedScans.addEventListener('click', function () {
+        self.toggleScanList();
+      });
+    }
+    if (this.els.btnCloseScanList) {
+      this.els.btnCloseScanList.addEventListener('click', function () {
+        self.closeScanList();
+      });
+    }
+    if (this.els.btnImportJson) {
+      this.els.btnImportJson.addEventListener('click', function () {
+        if (self.els.importJsonInput) {
+          self.els.importJsonInput.value = '';
+          self.els.importJsonInput.click();
+        }
+      });
+    }
+    if (this.els.importJsonInput) {
+      this.els.importJsonInput.addEventListener('change', function (ev) {
+        self.handleImportJson(ev);
       });
     }
   };
@@ -1280,7 +1299,7 @@
 
     var scanMsg =
       scanOpts.mode === 'quick'
-        ? 'Quick scan: top 25 services…'
+        ? 'Quick scan: top ' + serviceTotal + ' services…'
         : scanOpts.mode === 'deep'
           ? 'Deep scan: all services in one region…'
           : 'Full scan: all services × all regions…';
@@ -1383,31 +1402,12 @@
 
   CloudInventoryApp.prototype.finishScanSuccess = function (provider, results) {
     this.lastResults[provider] = results;
-    var self = this;
-    var saveP =
-      window.ScanStorage && window.ScanStorage.save
-        ? window.ScanStorage.save(provider, results)
-        : Promise.resolve(window.Utils.saveScanResults(provider, results));
-    saveP.then(function () {
-      self.updateSavedButtonVisibility();
-    });
+    if (window.ScanStorage && window.ScanStorage.save) {
+      window.ScanStorage.save(provider, results);
+    }
     this.displayResults(results, provider);
     this.updateExportButtons();
     window.Utils.notify('Scan complete.', 'success');
-  };
-
-  CloudInventoryApp.prototype.updateSavedButtonVisibility = function () {
-    if (!this.els.btnLoadSaved) {
-      return;
-    }
-    var self = this;
-    var p =
-      window.ScanStorage && window.ScanStorage.has
-        ? window.ScanStorage.has(this.currentProvider)
-        : Promise.resolve(window.Utils.hasSavedScan(this.currentProvider));
-    p.then(function (has) {
-      self.els.btnLoadSaved.classList.toggle('hidden', !has);
-    });
   };
 
   CloudInventoryApp.prototype.updateExportButtons = function () {
@@ -1423,22 +1423,158 @@
     }
   };
 
-  CloudInventoryApp.prototype.loadSavedResults = function () {
+  CloudInventoryApp.prototype.toggleScanList = function () {
+    if (!this.els.scanListPanel) return;
+    var isHidden = this.els.scanListPanel.classList.contains('hidden');
+    if (isHidden) {
+      this.openScanList();
+    } else {
+      this.closeScanList();
+    }
+  };
+
+  CloudInventoryApp.prototype.closeScanList = function () {
+    if (this.els.scanListPanel) {
+      this.els.scanListPanel.classList.add('hidden');
+    }
+  };
+
+  CloudInventoryApp.prototype.openScanList = function () {
     var self = this;
-    var p =
-      window.ScanStorage && window.ScanStorage.load
-        ? window.ScanStorage.load(this.currentProvider)
-        : Promise.resolve(window.Utils.loadScanResults(this.currentProvider));
-    p.then(function (wrapped) {
-      if (!wrapped || !wrapped.data) {
-        window.Utils.notify('No saved scan for this provider.', 'info');
+    var provider = this.currentProvider;
+    if (this.els.scanListProvider) {
+      this.els.scanListProvider.textContent = '(' + provider.toUpperCase() + ')';
+    }
+    if (!window.ScanStorage || !window.ScanStorage.list) {
+      this.renderScanList([]);
+      return;
+    }
+    window.ScanStorage.list(provider).then(function (scans) {
+      self.renderScanList(scans);
+    });
+  };
+
+  CloudInventoryApp.prototype.renderScanList = function (scans) {
+    var body = this.els.scanListBody;
+    if (!body) return;
+    body.innerHTML = '';
+
+    if (!scans || scans.length === 0) {
+      body.innerHTML = '<p class="scan-list-empty">No saved scans for this provider.</p>';
+      if (this.els.scanListPanel) {
+        this.els.scanListPanel.classList.remove('hidden');
+      }
+      return;
+    }
+
+    var self = this;
+    for (var i = 0; i < scans.length; i++) {
+      (function (scan) {
+        var row = document.createElement('div');
+        row.className = 'scan-list-item';
+
+        var d = new Date(scan.savedAt);
+        var dateStr = d.toLocaleDateString(undefined, {
+          year: 'numeric', month: 'short', day: 'numeric'
+        });
+        var timeStr = d.toLocaleTimeString(undefined, {
+          hour: '2-digit', minute: '2-digit'
+        });
+
+        var detail = '';
+        if (scan.scanMode) detail += scan.scanMode;
+        if (scan.servicesCount) detail += ' \u00b7 ' + scan.servicesCount + ' services';
+
+        var meta = document.createElement('div');
+        meta.className = 'scan-list-meta';
+        meta.innerHTML =
+          '<div class="scan-list-date">' + window.Utils.sanitizeHTML(dateStr + ' ' + timeStr) + '</div>' +
+          (detail ? '<div class="scan-list-detail">' + window.Utils.sanitizeHTML(detail) + '</div>' : '');
+
+        var actions = document.createElement('div');
+        actions.className = 'scan-list-actions';
+
+        var btnLoad = document.createElement('button');
+        btnLoad.type = 'button';
+        btnLoad.className = 'btn btn-ghost';
+        btnLoad.textContent = 'Load';
+        btnLoad.addEventListener('click', function () {
+          self.loadScanById(scan.id);
+        });
+
+        var btnDel = document.createElement('button');
+        btnDel.type = 'button';
+        btnDel.className = 'btn btn-danger-ghost';
+        btnDel.textContent = 'Delete';
+        btnDel.addEventListener('click', function () {
+          self.deleteScanById(scan.id);
+        });
+
+        actions.appendChild(btnLoad);
+        actions.appendChild(btnDel);
+        row.appendChild(meta);
+        row.appendChild(actions);
+        body.appendChild(row);
+      })(scans[i]);
+    }
+
+    if (this.els.scanListPanel) {
+      this.els.scanListPanel.classList.remove('hidden');
+    }
+  };
+
+  CloudInventoryApp.prototype.loadScanById = function (id) {
+    var self = this;
+    if (!window.ScanStorage || !window.ScanStorage.load) return;
+    window.ScanStorage.load(id).then(function (rec) {
+      if (!rec || !rec.data) {
+        window.Utils.notify('Could not load scan.', 'error');
         return;
       }
-      self.lastResults[self.currentProvider] = wrapped.data;
-      self.displayResults(wrapped.data, self.currentProvider);
+      self.lastResults[self.currentProvider] = rec.data;
+      self.displayResults(rec.data, self.currentProvider);
       self.updateExportButtons();
-      window.Utils.notify('Loaded scan from ' + (wrapped.savedAt || 'storage'), 'success');
+      self.closeScanList();
+      window.Utils.notify('Loaded scan from ' + (rec.savedAt || 'storage'), 'success');
     });
+  };
+
+  CloudInventoryApp.prototype.deleteScanById = function (id) {
+    var self = this;
+    if (!window.ScanStorage || !window.ScanStorage.remove) return;
+    window.ScanStorage.remove(id).then(function () {
+      self.openScanList();
+      window.Utils.notify('Scan deleted.', 'info');
+    });
+  };
+
+  CloudInventoryApp.prototype.handleImportJson = function (ev) {
+    var file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    var self = this;
+    var reader = new FileReader();
+    reader.onload = function (e) {
+      try {
+        var raw = JSON.parse(e.target.result);
+        var data = raw;
+        if (raw && raw.data && typeof raw.data === 'object') {
+          data = raw.data;
+        }
+        if (!data || typeof data !== 'object') {
+          throw new Error('Invalid scan data');
+        }
+        self.lastResults[self.currentProvider] = data;
+        self.displayResults(data, self.currentProvider);
+        self.updateExportButtons();
+        window.Utils.notify('Imported scan from ' + file.name, 'success');
+      } catch (err) {
+        window.Utils.notify('Failed to parse JSON: ' + err.message, 'error');
+      }
+    };
+    reader.onerror = function () {
+      window.Utils.notify('Failed to read file.', 'error');
+    };
+    reader.readAsText(file);
   };
 
   CloudInventoryApp.prototype.exportJson = function () {
@@ -1465,16 +1601,8 @@
 
   CloudInventoryApp.prototype.clearResults = function () {
     this.lastResults[this.currentProvider] = null;
-    var self = this;
-    var p =
-      window.ScanStorage && window.ScanStorage.remove
-        ? window.ScanStorage.remove(this.currentProvider)
-        : Promise.resolve(window.Utils.clearSavedScan(this.currentProvider));
-    p.then(function () {
-      self.clearResultsDomOnly();
-      self.updateSavedButtonVisibility();
-      self.updateExportButtons();
-    });
+    this.clearResultsDomOnly();
+    this.updateExportButtons();
   };
 
   CloudInventoryApp.prototype.displayResults = function (results, providerHint) {

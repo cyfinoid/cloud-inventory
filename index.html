@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cloud Inventory</title>
   <link rel="stylesheet" href="css/style.css">
-  <script src="https://sdk.amazonaws.com/js/aws-sdk-2.1692.0.min.js"></script>
+  <script src="js/providers/aws-sdk-2.1693.0.min.js"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -47,7 +47,7 @@
             <div class="form-group">
               <label for="aws-scan-mode">Scan mode</label>
               <select id="aws-scan-mode" name="aws-scan-mode" class="scan-mode-select credential-select" aria-label="AWS scan mode">
-                <option value="quick" selected>Quick — top 25 services</option>
+                <option value="quick" selected>Quick — top services</option>
                 <option value="deep">Deep — all services, one region</option>
                 <option value="full">Full — all services, all regions</option>
               </select>
@@ -124,14 +124,27 @@
         <div class="results-header">
           <h2>Results</h2>
           <div class="results-actions">
-            <button type="button" class="btn btn-ghost hidden" id="btn-load-saved">Load saved</button>
+            <button type="button" class="btn btn-ghost" id="btn-saved-scans">Saved Scans</button>
+            <button type="button" class="btn btn-ghost" id="btn-import-json">Import JSON</button>
+            <input type="file" id="import-json-input" accept=".json,application/json" class="hidden" aria-hidden="true">
             <button type="button" class="btn btn-ghost hidden" id="btn-export-json">Export JSON</button>
             <button type="button" class="btn btn-ghost hidden" id="btn-export-csv">Export CSV</button>
             <button type="button" class="btn btn-ghost hidden" id="btn-clear-results">Clear</button>
           </div>
         </div>
-        <p class="storage-hint"><strong>Storage:</strong> Last scan results (no secrets) are saved in <strong>IndexedDB</strong> in this browser (falls back to <code>localStorage</code> if needed).</p>
-        <p class="results-placeholder" id="results-placeholder">Run a scan to see resources.</p>
+        <p class="storage-hint"><strong>Storage:</strong> Last 5 scans per provider are kept in <strong>IndexedDB</strong> (falls back to <code>localStorage</code>). You can also import a previously exported JSON file.</p>
+
+        <div id="scan-list-panel" class="scan-list-panel hidden">
+          <div class="scan-list-header">
+            <h3>Saved Scans <span class="scan-list-provider" id="scan-list-provider"></span></h3>
+            <button type="button" class="btn-close" id="btn-close-scan-list" aria-label="Close">&times;</button>
+          </div>
+          <div id="scan-list-body" class="scan-list-body">
+            <p class="scan-list-empty">No saved scans for this provider.</p>
+          </div>
+        </div>
+
+        <p class="results-placeholder" id="results-placeholder">Run a scan to see resources, or load a saved scan / import a JSON file.</p>
         <div id="results-tree" class="results-tree hidden"></div>
       </section>
     </main>
@@ -194,6 +207,7 @@
   <script src="js/core/utils.js"></script>
   <script src="js/core/storage.js"></script>
   <script src="js/core/services.js"></script>
+  <script src="js/core/services-extended.js"></script>
   <script src="js/providers/aws.js"></script>
   <script src="js/providers/azure.js"></script>
   <script src="js/providers/gcp.js"></script>
