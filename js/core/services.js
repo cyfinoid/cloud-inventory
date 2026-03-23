@@ -7,10 +7,10 @@
    * global: true => scan us-east-1 only; region: "x" => that region only.
    */
   window.AWS_SCAN_CONFIG = {
-    /** Max services scanning at the same time (reduces throttling). */
-    concurrentServices: 6,
+    /** Max services scanning at the same time. Higher = faster but more throttling risk. */
+    concurrentServices: 15,
     /** Max regions scanned in parallel per service. */
-    concurrentRegions: 10
+    concurrentRegions: 18
   };
 
   /**
@@ -19,9 +19,9 @@
    */
   window.AWS_TIMEOUT_CONFIG = {
     baseMs: 5000,
-    maxMs: 45000,
-    multiplier: 1.5,
-    maxAttemptsPerApi: 3
+    maxMs: 20000,
+    multiplier: 1.4,
+    maxAttemptsPerApi: 2
   };
 
   /**

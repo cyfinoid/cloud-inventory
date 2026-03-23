@@ -637,7 +637,7 @@
       return;
     }
 
-    var regionBatch = this.getScanConfig().concurrentRegions;
+    var regionPool = this.getScanConfig().concurrentRegions;
     var regionTotal = regions.length;
     var regionDone = 0;
     var serviceResult = {
@@ -650,21 +650,16 @@
 
     this.emitRegionProgress(serviceKey, def, null, 0, regionTotal);
 
-    for (var start = 0; start < regions.length; start += regionBatch) {
-      var slice = regions.slice(start, start + regionBatch);
-      var settled = await Promise.allSettled(
-        slice.map(
-          function (r) {
-            return this.scanServiceInRegion(serviceKey, def, r);
-          }.bind(this)
-        )
-      );
+    var rIdx = 0;
+    var scanner = this;
 
-      for (var j = 0; j < settled.length; j++) {
-        var reg = slice[j];
-        var outcome = settled[j];
-        if (outcome.status === 'fulfilled') {
-          var val = outcome.value;
+    function runRegion() {
+      if (rIdx >= regions.length) return Promise.resolve();
+      var ri = rIdx++;
+      var reg = regions[ri];
+      return scanner
+        .scanServiceInRegion(serviceKey, def, reg)
+        .then(function (val) {
           serviceResult.regions[reg] = val;
           serviceResult.totalResources += val.totalResources;
           if (val.errors && val.errors.length) {
@@ -672,16 +667,24 @@
               serviceResult.errors.push(reg + ': ' + val.errors[e]);
             }
           }
-        } else {
-          var reason =
-            outcome.reason && outcome.reason.message ? outcome.reason.message : String(outcome.reason);
+        })
+        .catch(function (err) {
+          var reason = err && err.message ? err.message : String(err);
           serviceResult.regions[reg] = { error: reason };
           serviceResult.errors.push(reg + ': ' + reason);
-        }
-        regionDone++;
-        this.emitRegionProgress(serviceKey, def, reg, regionDone, regionTotal);
-      }
+        })
+        .then(function () {
+          regionDone++;
+          scanner.emitRegionProgress(serviceKey, def, reg, regionDone, regionTotal);
+          return runRegion();
+        });
     }
+
+    var rWorkers = [];
+    for (var rw = 0; rw < Math.min(regionPool, regions.length); rw++) {
+      rWorkers.push(runRegion());
+    }
+    await Promise.all(rWorkers);
 
     this.results[serviceKey] = serviceResult;
   };
@@ -731,13 +734,17 @@
 
     var total = serviceKeys.length;
     var self = this;
-    var svcBatch = this.getScanConfig().concurrentServices;
+    var poolSize = this.getScanConfig().concurrentServices;
 
-    var runOne = async function (key) {
+    var finished = 0;
+    var idx = 0;
+
+    function runNext() {
+      if (idx >= serviceKeys.length) return Promise.resolve();
+      var i = idx++;
+      var key = serviceKeys[i];
       var def = catalog[key];
-      try {
-        await self.scanService(key, def);
-      } catch (err) {
+      return self.scanService(key, def).catch(function (err) {
         self.results[key] = {
           name: def.name,
           category: def.category,
@@ -746,30 +753,26 @@
           totalResources: 0,
           errors: [String(err)]
         };
-      }
-    };
-
-    var finished = 0;
-    for (var off = 0; off < serviceKeys.length; off += svcBatch) {
-      var chunk = serviceKeys.slice(off, off + svcBatch);
-      await Promise.all(
-        chunk.map(function (key) {
-          var def = catalog[key];
-          return runOne(key).then(function () {
-            finished++;
-            if (typeof self.onProgress === 'function') {
-              self.onProgress({
-                kind: 'service',
-                serviceKey: key,
-                name: def.name,
-                completed: finished,
-                total: total
-              });
-            }
+      }).then(function () {
+        finished++;
+        if (typeof self.onProgress === 'function') {
+          self.onProgress({
+            kind: 'service',
+            serviceKey: key,
+            name: def.name || key,
+            completed: finished,
+            total: total
           });
-        })
-      );
+        }
+        return runNext();
+      });
     }
+
+    var workers = [];
+    for (var w = 0; w < Math.min(poolSize, serviceKeys.length); w++) {
+      workers.push(runNext());
+    }
+    await Promise.all(workers);
 
     var scanEnd = Date.now();
     var corsBlockedKeys = this.getCorsBlockedServiceKeys();
