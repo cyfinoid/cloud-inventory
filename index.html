@@ -21,36 +21,44 @@
     </nav>
 
     <main class="main-content">
-      <section id="panel-aws" class="panel credential-panel panel-provider" data-provider="aws" aria-labelledby="aws-creds-heading">
-        <h2 id="aws-creds-heading">AWS credentials</h2>
-        <p class="help-text">Uses AWS SDK v2 from CDN in this page. Keys stay in your browser.</p>
+      <section id="panel-aws" class="panel credential-panel credential-panel-aws panel-provider" data-provider="aws" aria-labelledby="aws-creds-heading">
+        <header class="credential-panel-head">
+          <h2 id="aws-creds-heading">AWS credentials</h2>
+          <p class="credential-panel-sub">In-browser SDK · nothing is sent to our servers · keys stay on this device</p>
+        </header>
         <form id="aws-form" class="credential-form" novalidate>
-          <div class="form-group">
-            <label for="aws-access-key">Access Key ID</label>
-            <input type="text" id="aws-access-key" name="access-key" autocomplete="off" placeholder="AKIA..." required>
+          <div class="form-section">
+            <p class="form-section-title" id="aws-section-auth">Authentication</p>
+            <div class="form-group">
+              <label for="aws-access-key">Access Key ID</label>
+              <input type="text" id="aws-access-key" name="access-key" class="credential-input" autocomplete="off" placeholder="AKIA…" required>
+            </div>
+            <div class="form-group">
+              <label for="aws-secret-key">Secret Access Key</label>
+              <input type="password" id="aws-secret-key" name="secret-key" class="credential-input" autocomplete="off" placeholder="••••••••••••••••" required>
+            </div>
+            <div class="form-group">
+              <label for="aws-session-token">Session token <span class="label-optional">optional</span></label>
+              <input type="text" id="aws-session-token" name="session-token" class="credential-input" autocomplete="off" placeholder="For temporary credentials">
+            </div>
           </div>
-          <div class="form-group">
-            <label for="aws-secret-key">Secret Access Key</label>
-            <input type="password" id="aws-secret-key" name="secret-key" autocomplete="off" placeholder="Secret key" required>
+          <div class="form-section">
+            <p class="form-section-title" id="aws-section-scan">Scan mode</p>
+            <div class="form-group">
+              <label for="aws-scan-mode">Scan mode</label>
+              <select id="aws-scan-mode" name="aws-scan-mode" class="scan-mode-select credential-select" aria-label="AWS scan mode">
+                <option value="quick" selected>Quick — top 25 services</option>
+                <option value="deep">Deep — all services, one region</option>
+                <option value="full">Full — all services, all regions</option>
+              </select>
+            </div>
+            <div class="form-group aws-deep-region-row hidden" id="aws-deep-region-row">
+              <label for="aws-deep-region">Region</label>
+              <select id="aws-deep-region" class="credential-select" aria-label="AWS region for deep scan"></select>
+              <p class="help-text scan-mode-hint">Global and fixed-region APIs keep their usual endpoints. Use <strong>Test connection</strong> to load regions.</p>
+            </div>
           </div>
-          <div class="form-group">
-            <label for="aws-session-token">Session Token (optional)</label>
-            <input type="text" id="aws-session-token" name="session-token" autocomplete="off" placeholder="For temporary credentials">
-          </div>
-          <div class="form-group">
-            <label for="aws-scan-mode">AWS scan scope</label>
-            <select id="aws-scan-mode" name="aws-scan-mode" class="scan-mode-select" aria-label="AWS scan scope">
-              <option value="quick" selected>Quick — top 25 services</option>
-              <option value="deep">Deep — all services, one region</option>
-              <option value="full">Full — all services, all regions</option>
-            </select>
-          </div>
-          <div class="form-group aws-deep-region-row hidden" id="aws-deep-region-row">
-            <label for="aws-deep-region">Region (deep scan)</label>
-            <select id="aws-deep-region" aria-label="AWS region for deep scan"></select>
-            <p class="help-text scan-mode-hint">Global and fixed-region APIs still use their normal endpoints. Run <strong>Test connection</strong> to refresh the region list.</p>
-          </div>
-          <div class="form-actions">
+          <div class="form-actions form-actions-credential">
             <button type="button" class="btn btn-secondary" id="btn-test-connection">Test connection</button>
             <button type="submit" class="btn btn-primary" id="btn-start-scan" disabled>Start scan</button>
           </div>
@@ -58,17 +66,25 @@
         <div id="connection-status-aws" class="connection-status hidden" role="status" aria-live="polite"></div>
       </section>
 
-      <section id="panel-azure" class="panel credential-panel panel-provider hidden" data-provider="azure" aria-labelledby="azure-creds-heading">
-        <h2 id="azure-creds-heading">Azure ARM token</h2>
-        <p class="help-text">Paste a management token from Azure CLI (no MSAL in this app — raw <code>fetch</code> only):</p>
-        <pre class="cli-hint" aria-label="Azure CLI">az account get-access-token --resource https://management.azure.com</pre>
-        <p class="cors-hint"><strong>CORS:</strong> ARM may block some browser origins. If requests fail, try a static host or localhost per your tenant/policy.</p>
+      <section id="panel-azure" class="panel credential-panel credential-panel-azure panel-provider hidden" data-provider="azure" aria-labelledby="azure-creds-heading">
+        <header class="credential-panel-head">
+          <h2 id="azure-creds-heading">Azure ARM token</h2>
+          <p class="credential-panel-sub">REST + <code>fetch</code> in this browser · no MSAL · token stays on this device</p>
+        </header>
+        <div class="credential-hints" aria-label="How to get a token">
+          <p class="credential-hint-lead">Get a token from Azure CLI, then paste it below.</p>
+          <pre class="cli-hint cli-hint-inline" aria-label="Azure CLI">az account get-access-token --resource https://management.azure.com</pre>
+          <p class="cors-hint credential-cors-hint"><strong>CORS:</strong> ARM may block some browser origins. If requests fail, try a static host or localhost per your tenant/policy.</p>
+        </div>
         <form id="azure-form" class="credential-form" novalidate>
-          <div class="form-group">
-            <label for="azure-access-token">Bearer access token</label>
-            <textarea id="azure-access-token" class="token-input" rows="4" autocomplete="off" placeholder="eyJ0eXAi..." required></textarea>
+          <div class="form-section">
+            <p class="form-section-title">Authentication</p>
+            <div class="form-group">
+              <label for="azure-access-token">Bearer access token</label>
+              <textarea id="azure-access-token" class="token-input credential-textarea" rows="5" autocomplete="off" placeholder="eyJ0eXAi…" required></textarea>
+            </div>
           </div>
-          <div class="form-actions">
+          <div class="form-actions form-actions-credential">
             <button type="button" class="btn btn-secondary" id="btn-azure-test">Test connection</button>
             <button type="submit" class="btn btn-primary" id="btn-azure-scan" disabled>Start scan</button>
           </div>
@@ -76,17 +92,25 @@
         <div id="connection-status-azure" class="connection-status hidden" role="status" aria-live="polite"></div>
       </section>
 
-      <section id="panel-gcp" class="panel credential-panel panel-provider hidden" data-provider="gcp" aria-labelledby="gcp-creds-heading">
-        <h2 id="gcp-creds-heading">GCP OAuth access token</h2>
-        <p class="help-text">Paste an access token (no <code>googleapis</code> npm package — REST + <code>fetch</code> only):</p>
-        <pre class="cli-hint" aria-label="gcloud">gcloud auth print-access-token</pre>
-        <p class="cors-hint"><strong>CORS:</strong> Many Google Cloud APIs restrict browser origins. Storage/SQL/CRM may behave differently — validate from your deployment host.</p>
+      <section id="panel-gcp" class="panel credential-panel credential-panel-gcp panel-provider hidden" data-provider="gcp" aria-labelledby="gcp-creds-heading">
+        <header class="credential-panel-head">
+          <h2 id="gcp-creds-heading">GCP OAuth access token</h2>
+          <p class="credential-panel-sub">REST + <code>fetch</code> only · no googleapis package · token stays on this device</p>
+        </header>
+        <div class="credential-hints" aria-label="How to get a token">
+          <p class="credential-hint-lead">Get a token from gcloud, then paste it below.</p>
+          <pre class="cli-hint cli-hint-inline" aria-label="gcloud">gcloud auth print-access-token</pre>
+          <p class="cors-hint credential-cors-hint"><strong>CORS:</strong> Many Google Cloud APIs restrict browser origins. Storage/SQL may behave differently — validate from your deployment host.</p>
+        </div>
         <form id="gcp-form" class="credential-form" novalidate>
-          <div class="form-group">
-            <label for="gcp-access-token">Bearer access token</label>
-            <textarea id="gcp-access-token" class="token-input" rows="4" autocomplete="off" placeholder="ya29...." required></textarea>
+          <div class="form-section">
+            <p class="form-section-title">Authentication</p>
+            <div class="form-group">
+              <label for="gcp-access-token">Bearer access token</label>
+              <textarea id="gcp-access-token" class="token-input credential-textarea" rows="5" autocomplete="off" placeholder="ya29…" required></textarea>
+            </div>
           </div>
-          <div class="form-actions">
+          <div class="form-actions form-actions-credential">
             <button type="button" class="btn btn-secondary" id="btn-gcp-test">Test connection</button>
             <button type="submit" class="btn btn-primary" id="btn-gcp-scan" disabled>Start scan</button>
           </div>
