@@ -116,7 +116,7 @@
             <button type="button" class="btn btn-ghost hidden" id="btn-clear-results">Clear</button>
           </div>
         </div>
-        <p class="storage-hint"><strong>Storage:</strong> Last scan results (no secrets) can be saved in <code>localStorage</code> for this browser only.</p>
+        <p class="storage-hint"><strong>Storage:</strong> Last scan results (no secrets) are saved in <strong>IndexedDB</strong> in this browser (falls back to <code>localStorage</code> if needed).</p>
         <p class="results-placeholder" id="results-placeholder">Run a scan to see resources.</p>
         <div id="results-tree" class="results-tree hidden"></div>
       </section>
@@ -178,6 +178,7 @@
   </div>
 
   <script src="js/core/utils.js"></script>
+  <script src="js/core/storage.js"></script>
   <script src="js/core/services.js"></script>
   <script src="js/providers/aws.js"></script>
   <script src="js/providers/azure.js"></script>

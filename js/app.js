@@ -4,6 +4,436 @@
   var THEME_KEY = 'cloud-inventory-theme';
   var AZURE_STEPS = 7;
   var GCP_STEPS = 3;
+  var MAX_DATA_COLS = 6;
+  var MAX_CELL_CHARS = 60;
+
+  var COLUMN_PRIORITY = [
+    'Name',
+    'name',
+    'displayName',
+    'FunctionName',
+    'BucketName',
+    'TableName',
+    'InstanceId',
+    'ReservationId',
+    'VpcId',
+    'SubnetId',
+    'GroupId',
+    'GroupName',
+    'UserName',
+    'RoleName',
+    'PolicyName',
+    'QueueUrl',
+    'TopicArn',
+    'KeyId',
+    'AliasArn',
+    'SecretName',
+    'RepositoryName',
+    'ClusterArn',
+    'repositoryName',
+    'LoadBalancerName',
+    'LoadBalancerArn',
+    'DBInstanceIdentifier',
+    'DBClusterIdentifier',
+    'HostedZoneId',
+    'Id',
+    'StackName',
+    'StackId',
+    'projectId',
+    'subscriptionId',
+    'id',
+    'Arn',
+    'ResourceId',
+    'InstanceType',
+    'Runtime',
+    'Engine',
+    'EngineVersion',
+    'State',
+    'Status',
+    'InstanceState',
+    'LifecycleState',
+    'HealthStatus',
+    'CreationDate',
+    'CreateDate',
+    'LaunchTime',
+    'CreatedTime',
+    'LocationConstraint',
+    'AvailabilityZone',
+    'region',
+    'location',
+    'size',
+    'osType',
+    'Version',
+    'Description'
+  ];
+
+  function isScalar(val) {
+    if (val == null) {
+      return true;
+    }
+    var t = typeof val;
+    return t !== 'object';
+  }
+
+  function scalarKeysFromObject(obj) {
+    if (!obj || typeof obj !== 'object') {
+      return [];
+    }
+    var keys = Object.keys(obj);
+    var out = [];
+    for (var i = 0; i < keys.length; i++) {
+      if (isScalar(obj[keys[i]])) {
+        out.push(keys[i]);
+      }
+    }
+    return out;
+  }
+
+  function pickColumnsForItem(sample, maxCols) {
+    maxCols = maxCols || MAX_DATA_COLS;
+    if (!sample || typeof sample !== 'object') {
+      return [];
+    }
+    var available = scalarKeysFromObject(sample);
+    var picked = [];
+    var used = {};
+    var p;
+    for (p = 0; p < COLUMN_PRIORITY.length && picked.length < maxCols; p++) {
+      var want = COLUMN_PRIORITY[p];
+      if (available.indexOf(want) >= 0 && !used[want]) {
+        picked.push(want);
+        used[want] = true;
+      }
+    }
+    for (var a = 0; a < available.length && picked.length < maxCols; a++) {
+      var k = available[a];
+      if (!used[k]) {
+        picked.push(k);
+        used[k] = true;
+      }
+    }
+    return picked;
+  }
+
+  function normalizeRowsForTable(raw) {
+    if (!Array.isArray(raw) || raw.length === 0) {
+      return [];
+    }
+    var first = raw[0];
+    if (typeof first === 'string' || typeof first === 'number' || typeof first === 'boolean') {
+      return raw.map(function (x) {
+        return { Value: String(x) };
+      });
+    }
+    if (
+      first &&
+      typeof first === 'object' &&
+      Array.isArray(first.Instances) &&
+      first.Instances.length
+    ) {
+      var out = [];
+      for (var i = 0; i < raw.length; i++) {
+        var res = raw[i];
+        var insts = res.Instances || [];
+        for (var j = 0; j < insts.length; j++) {
+          out.push(insts[j]);
+        }
+      }
+      return out.length ? out : raw;
+    }
+    return raw;
+  }
+
+  function formatCellValue(obj, key) {
+    if (obj == null) {
+      return '';
+    }
+    var v = obj[key];
+    if (v == null) {
+      return '';
+    }
+    if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') {
+      return String(v);
+    }
+    if (typeof v === 'object') {
+      if (v.Name != null) {
+        return String(v.Name);
+      }
+      if (v.Code != null && v.Name != null) {
+        return String(v.Name);
+      }
+      if (v.value != null) {
+        return String(v.value);
+      }
+      try {
+        return JSON.stringify(v);
+      } catch (e) {
+        return String(v);
+      }
+    }
+    return String(v);
+  }
+
+  function truncateCell(s) {
+    s = String(s);
+    if (s.length <= MAX_CELL_CHARS) {
+      return { text: s, full: s };
+    }
+    return { text: s.slice(0, MAX_CELL_CHARS - 1) + '…', full: s };
+  }
+
+  function buildDataTable(rows, columns) {
+    var table = document.createElement('table');
+    table.className = 'result-table';
+    var thead = document.createElement('thead');
+    var trh = document.createElement('tr');
+    for (var c = 0; c < columns.length; c++) {
+      var th = document.createElement('th');
+      th.textContent = columns[c];
+      trh.appendChild(th);
+    }
+    thead.appendChild(trh);
+    table.appendChild(thead);
+    var tbody = document.createElement('tbody');
+    for (var r = 0; r < rows.length; r++) {
+      var row = rows[r];
+      var tr = document.createElement('tr');
+      for (var col = 0; col < columns.length; col++) {
+        var td = document.createElement('td');
+        var txt = formatCellValue(row, columns[col]);
+        var trun = truncateCell(txt);
+        td.textContent = trun.text;
+        if (trun.full !== trun.text) {
+          td.title = trun.full;
+        }
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody);
+    return table;
+  }
+
+  function buildAwsApiTable(pairs, columns) {
+    var table = document.createElement('table');
+    table.className = 'result-table';
+    var thead = document.createElement('thead');
+    var trh = document.createElement('tr');
+    var thR = document.createElement('th');
+    thR.textContent = 'Region';
+    trh.appendChild(thR);
+    for (var c = 0; c < columns.length; c++) {
+      var th = document.createElement('th');
+      th.textContent = columns[c];
+      trh.appendChild(th);
+    }
+    thead.appendChild(trh);
+    table.appendChild(thead);
+    var tbody = document.createElement('tbody');
+    for (var r = 0; r < pairs.length; r++) {
+      var p = pairs[r];
+      var tr = document.createElement('tr');
+      var tdR = document.createElement('td');
+      tdR.textContent = p.region;
+      tdR.className = 'cell-region';
+      tr.appendChild(tdR);
+      for (var col = 0; col < columns.length; col++) {
+        var td = document.createElement('td');
+        var txt = formatCellValue(p.row, columns[col]);
+        var trun = truncateCell(txt);
+        td.textContent = trun.text;
+        if (trun.full !== trun.text) {
+          td.title = trun.full;
+        }
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody);
+    return table;
+  }
+
+  function aggregateAwsApiRows(data) {
+    var map = {};
+    var rkeys = data.regions && typeof data.regions === 'object' ? Object.keys(data.regions) : [];
+    for (var ri = 0; ri < rkeys.length; ri++) {
+      var reg = rkeys[ri];
+      var rdata = data.regions[reg];
+      if (!rdata || rdata.error || !rdata.apis) {
+        continue;
+      }
+      var apiNames = Object.keys(rdata.apis);
+      for (var ai = 0; ai < apiNames.length; ai++) {
+        var apiName = apiNames[ai];
+        var payload = rdata.apis[apiName];
+        if (payload && typeof payload === 'object' && payload.error) {
+          continue;
+        }
+        if (!map[apiName]) {
+          map[apiName] = [];
+        }
+        var arr = Array.isArray(payload) ? payload : [];
+        var norm = normalizeRowsForTable(arr);
+        for (var ni = 0; ni < norm.length; ni++) {
+          map[apiName].push({ region: reg, row: norm[ni] });
+        }
+      }
+    }
+    return map;
+  }
+
+  function renderAwsServiceTables(body, data) {
+    var map = aggregateAwsApiRows(data);
+    var apiNames = Object.keys(map).sort();
+    if (apiNames.length === 0) {
+      var empty = document.createElement('p');
+      empty.className = 'result-empty';
+      empty.textContent = 'No resources found.';
+      body.appendChild(empty);
+      return;
+    }
+    var anyTable = false;
+    for (var j = 0; j < apiNames.length; j++) {
+      var api = apiNames[j];
+      var pairs = map[api];
+      if (pairs.length === 0) {
+        continue;
+      }
+      anyTable = true;
+      var h4 = document.createElement('h4');
+      h4.className = 'result-api-label';
+      h4.textContent = api + ' (' + pairs.length + ')';
+      body.appendChild(h4);
+      var sample = pairs[0].row;
+      var cols = pickColumnsForItem(sample, MAX_DATA_COLS);
+      if (cols.length === 0) {
+        cols = Object.keys(sample || {}).slice(0, MAX_DATA_COLS);
+      }
+      if (cols.length === 0) {
+        cols = ['(row)'];
+      }
+      var wrap = document.createElement('div');
+      wrap.className = 'result-table-wrap';
+      wrap.appendChild(buildAwsApiTable(pairs, cols));
+      body.appendChild(wrap);
+    }
+    if (!anyTable) {
+      var empty2 = document.createElement('p');
+      empty2.className = 'result-empty';
+      empty2.textContent = 'No resources found.';
+      body.appendChild(empty2);
+    }
+  }
+
+  function renderItemsTable(body, data) {
+    var items = data.items;
+    if (!Array.isArray(items) || items.length === 0) {
+      var empty = document.createElement('p');
+      empty.className = 'result-empty';
+      empty.textContent = 'No resources found.';
+      body.appendChild(empty);
+      return;
+    }
+    var norm = normalizeRowsForTable(items);
+    var cols = pickColumnsForItem(norm[0], MAX_DATA_COLS);
+    if (cols.length === 0) {
+      cols = Object.keys(norm[0] || {}).filter(function (k) {
+        return isScalar(norm[0][k]);
+      });
+      cols = cols.slice(0, MAX_DATA_COLS);
+    }
+    if (cols.length === 0) {
+      cols = ['Value'];
+    }
+    var wrap = document.createElement('div');
+    wrap.className = 'result-table-wrap';
+    wrap.appendChild(buildDataTable(norm, cols));
+    body.appendChild(wrap);
+  }
+
+  function appendErrorList(body, errors) {
+    if (!errors || !errors.length) {
+      return;
+    }
+    var ul = document.createElement('ul');
+    ul.className = 'result-error-list';
+    for (var i = 0; i < errors.length; i++) {
+      var li = document.createElement('li');
+      li.textContent = String(errors[i]);
+      ul.appendChild(li);
+    }
+    body.appendChild(ul);
+  }
+
+  function appendRawJsonToggle(body, data) {
+    var section = document.createElement('div');
+    section.className = 'raw-json-section';
+    var toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'raw-json-toggle';
+    toggle.textContent = 'Show raw JSON';
+    var pre = document.createElement('pre');
+    pre.className = 'raw-json-pre hidden';
+    try {
+      pre.textContent = JSON.stringify(data, null, 2);
+    } catch (e) {
+      pre.textContent = String(data);
+    }
+    toggle.addEventListener('click', function () {
+      pre.classList.toggle('hidden');
+      toggle.textContent = pre.classList.contains('hidden') ? 'Show raw JSON' : 'Hide raw JSON';
+    });
+    section.appendChild(toggle);
+    section.appendChild(pre);
+    body.appendChild(section);
+  }
+
+  function buildSummaryTable(results) {
+    var table = document.createElement('table');
+    table.className = 'result-table result-summary-table';
+    var tbody = document.createElement('tbody');
+    function addRow(label, value) {
+      if (value == null || value === '') {
+        return;
+      }
+      var tr = document.createElement('tr');
+      var th = document.createElement('th');
+      th.className = 'summary-label';
+      th.textContent = label;
+      var td = document.createElement('td');
+      var s = String(value);
+      var trun = truncateCell(s);
+      td.textContent = trun.text;
+      if (trun.full !== trun.text) {
+        td.title = trun.full;
+      }
+      tr.appendChild(th);
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+    }
+    var ai = results.account_info;
+    if (ai) {
+      addRow('Account ID', ai.accountId);
+      addRow('User ID', ai.userId);
+      addRow('ARN', ai.arn);
+    }
+    var st = results.scan_timing;
+    if (st) {
+      addRow('Duration', st.formattedDuration != null ? st.formattedDuration : st.totalDuration);
+      addRow('Scan mode', st.scanMode);
+      addRow('Deep region', st.deepRegion);
+      addRow('Services scanned', st.servicesScanned);
+      addRow('CORS-blocked (skipped)', st.corsBlockedCount);
+      if (st.corsBlockedServices && st.corsBlockedServices.length) {
+        addRow('CORS service keys', st.corsBlockedServices.join(', '));
+      }
+    }
+    if (results.provider) {
+      addRow('Provider', results.provider);
+    }
+    table.appendChild(tbody);
+    return table;
+  }
 
   function CloudInventoryApp() {
     this.scanners = { aws: null, azure: null, gcp: null };
@@ -20,7 +450,14 @@
     this.setupEventListeners();
     this.switchProvider(this.currentProvider);
     this.syncAwsDeepRegionRow();
-    this.updateSavedButtonVisibility();
+    var self = this;
+    if (window.ScanStorage && window.ScanStorage.open) {
+      window.ScanStorage.open().then(function () {
+        self.updateSavedButtonVisibility();
+      });
+    } else {
+      this.updateSavedButtonVisibility();
+    }
   };
 
   CloudInventoryApp.prototype.cacheElements = function () {
@@ -830,9 +1267,15 @@
 
   CloudInventoryApp.prototype.finishScanSuccess = function (provider, results) {
     this.lastResults[provider] = results;
-    window.Utils.saveScanResults(provider, results);
+    var self = this;
+    var saveP =
+      window.ScanStorage && window.ScanStorage.save
+        ? window.ScanStorage.save(provider, results)
+        : Promise.resolve(window.Utils.saveScanResults(provider, results));
+    saveP.then(function () {
+      self.updateSavedButtonVisibility();
+    });
     this.displayResults(results, provider);
-    this.updateSavedButtonVisibility();
     this.updateExportButtons();
     window.Utils.notify('Scan complete.', 'success');
   };
@@ -841,8 +1284,14 @@
     if (!this.els.btnLoadSaved) {
       return;
     }
-    var has = window.Utils.hasSavedScan(this.currentProvider);
-    this.els.btnLoadSaved.classList.toggle('hidden', !has);
+    var self = this;
+    var p =
+      window.ScanStorage && window.ScanStorage.has
+        ? window.ScanStorage.has(this.currentProvider)
+        : Promise.resolve(window.Utils.hasSavedScan(this.currentProvider));
+    p.then(function (has) {
+      self.els.btnLoadSaved.classList.toggle('hidden', !has);
+    });
   };
 
   CloudInventoryApp.prototype.updateExportButtons = function () {
@@ -859,15 +1308,21 @@
   };
 
   CloudInventoryApp.prototype.loadSavedResults = function () {
-    var wrapped = window.Utils.loadScanResults(this.currentProvider);
-    if (!wrapped || !wrapped.data) {
-      window.Utils.notify('No saved scan for this provider.', 'info');
-      return;
-    }
-    this.lastResults[this.currentProvider] = wrapped.data;
-    this.displayResults(wrapped.data, this.currentProvider);
-    this.updateExportButtons();
-    window.Utils.notify('Loaded scan from ' + (wrapped.savedAt || 'storage'), 'success');
+    var self = this;
+    var p =
+      window.ScanStorage && window.ScanStorage.load
+        ? window.ScanStorage.load(this.currentProvider)
+        : Promise.resolve(window.Utils.loadScanResults(this.currentProvider));
+    p.then(function (wrapped) {
+      if (!wrapped || !wrapped.data) {
+        window.Utils.notify('No saved scan for this provider.', 'info');
+        return;
+      }
+      self.lastResults[self.currentProvider] = wrapped.data;
+      self.displayResults(wrapped.data, self.currentProvider);
+      self.updateExportButtons();
+      window.Utils.notify('Loaded scan from ' + (wrapped.savedAt || 'storage'), 'success');
+    });
   };
 
   CloudInventoryApp.prototype.exportJson = function () {
@@ -894,10 +1349,16 @@
 
   CloudInventoryApp.prototype.clearResults = function () {
     this.lastResults[this.currentProvider] = null;
-    window.Utils.clearSavedScan(this.currentProvider);
-    this.clearResultsDomOnly();
-    this.updateSavedButtonVisibility();
-    this.updateExportButtons();
+    var self = this;
+    var p =
+      window.ScanStorage && window.ScanStorage.remove
+        ? window.ScanStorage.remove(this.currentProvider)
+        : Promise.resolve(window.Utils.clearSavedScan(this.currentProvider));
+    p.then(function () {
+      self.clearResultsDomOnly();
+      self.updateSavedButtonVisibility();
+      self.updateExportButtons();
+    });
   };
 
   CloudInventoryApp.prototype.displayResults = function (results, providerHint) {
@@ -984,19 +1445,15 @@
         '<span class="result-card-meta">Timing / account</span>';
       var body = document.createElement('div');
       body.className = 'result-card-body hidden';
-      var pre = document.createElement('pre');
-      var sumObj = {};
-      if (results.account_info) {
-        sumObj.account_info = results.account_info;
-      }
-      if (results.scan_timing) {
-        sumObj.scan_timing = results.scan_timing;
-      }
-      if (results.provider) {
-        sumObj.provider = results.provider;
-      }
-      pre.textContent = JSON.stringify(sumObj, null, 2);
-      body.appendChild(pre);
+      var sumWrap = document.createElement('div');
+      sumWrap.className = 'result-table-wrap';
+      sumWrap.appendChild(buildSummaryTable(results));
+      body.appendChild(sumWrap);
+      appendRawJsonToggle(body, {
+        account_info: results.account_info,
+        scan_timing: results.scan_timing,
+        provider: results.provider
+      });
       btn.addEventListener('click', function () {
         body.classList.toggle('hidden');
         btn.setAttribute('aria-expanded', String(!body.classList.contains('hidden')));
@@ -1054,17 +1511,27 @@
 
     var body = document.createElement('div');
     body.className = 'result-card-body hidden';
-    var pre = document.createElement('pre');
+
     if (data && data.error) {
-      pre.textContent = data.error;
+      var preErr = document.createElement('pre');
+      preErr.className = 'result-error-pre';
+      preErr.textContent = data.error;
+      body.appendChild(preErr);
+    } else if (data && data.regions && typeof data.regions === 'object') {
+      appendErrorList(body, data.errors);
+      renderAwsServiceTables(body, data);
+      appendRawJsonToggle(body, data);
+    } else if (data && Array.isArray(data.items)) {
+      appendErrorList(body, data.errors);
+      renderItemsTable(body, data);
+      appendRawJsonToggle(body, data);
     } else {
-      try {
-        pre.textContent = JSON.stringify(data, null, 2);
-      } catch (e) {
-        pre.textContent = String(data);
-      }
+      var unk = document.createElement('p');
+      unk.className = 'result-empty';
+      unk.textContent = 'No tabular view for this section.';
+      body.appendChild(unk);
+      appendRawJsonToggle(body, data);
     }
-    body.appendChild(pre);
 
     header.addEventListener('click', function () {
       body.classList.toggle('hidden');
