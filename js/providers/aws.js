@@ -298,6 +298,39 @@
     return list.indexOf(serviceKey) >= 0;
   };
 
+  AWSScanner.prototype.isExcludedNotInventory = function (serviceKey) {
+    var arr = window.AWS_EXCLUDED_SERVICES;
+    if (!arr || !arr.length) {
+      return false;
+    }
+    for (var i = 0; i < arr.length; i++) {
+      if (arr[i] === serviceKey) {
+        return true;
+      }
+    }
+    return false;
+  };
+
+  /** Keys that would have been scanned but are excluded as non-inventory (for summary). */
+  AWSScanner.prototype.getExcludedNotInventoryKeys = function () {
+    var catalog = window.AWS_SERVICES;
+    var keys;
+    if (this.scanMode === 'quick') {
+      var q = window.AWS_QUICK_SCAN_KEYS || [];
+      keys = q.filter(function (k) {
+        return !!catalog[k];
+      });
+    } else {
+      keys = Object.keys(catalog);
+    }
+    var self = this;
+    return keys
+      .filter(function (k) {
+        return self.isExcludedNotInventory(k);
+      })
+      .sort();
+  };
+
   AWSScanner.prototype.getServiceKeysForScan = function () {
     var catalog = window.AWS_SERVICES;
     var keys;
@@ -309,7 +342,10 @@
     } else {
       keys = Object.keys(catalog);
     }
-    return keys;
+    var self = this;
+    return keys.filter(function (k) {
+      return !self.isExcludedNotInventory(k);
+    });
   };
 
   AWSScanner.prototype.getNonCorsServiceKeys = function () {
@@ -778,6 +814,8 @@
     var corsBlockedKeys = this.getCorsBlockedServiceKeys();
     var corsN = corsBlockedKeys.length;
     var planN = serviceKeys.length;
+    var excludedKeys = this.getExcludedNotInventoryKeys();
+    var excludedN = excludedKeys.length;
     this.scanTiming = {
       startTime: scanStart,
       endTime: scanEnd,
@@ -797,7 +835,9 @@
       /** Services we actually called from the browser (plan minus CORS skips). */
       servicesApiProbed: planN - corsN,
       corsBlockedCount: corsN,
-      corsBlockedServices: corsBlockedKeys
+      corsBlockedServices: corsBlockedKeys,
+      excludedNotInventoryCount: excludedN,
+      excludedNotInventoryServices: excludedKeys
     };
 
     return this.getFinalResults();

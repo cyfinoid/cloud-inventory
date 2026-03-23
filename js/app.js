@@ -437,6 +437,19 @@
             ' (all slots for this scan mode; includes CORS skips)'
         );
       }
+      var exN =
+        typeof st.excludedNotInventoryCount === 'number'
+          ? st.excludedNotInventoryCount
+          : 0;
+      if (exN > 0) {
+        addRow(
+          'Excluded (not inventory)',
+          exN + ' (pricing, quotas, governance metadata, etc.)'
+        );
+      }
+      if (st.excludedNotInventoryServices && st.excludedNotInventoryServices.length) {
+        addRow('Excluded service keys', st.excludedNotInventoryServices.join(', '));
+      }
       if (typeof probed === 'number' && probed >= 0) {
         addRow(
           'Probed via browser API',
@@ -1717,7 +1730,11 @@
     if (assetKeys.length) {
       var secTitle = document.createElement('h2');
       secTitle.className = 'results-section-title';
-      secTitle.textContent = 'Services with resources';
+      secTitle.appendChild(document.createTextNode('Services with resources'));
+      var assetCnt = document.createElement('span');
+      assetCnt.className = 'results-section-count';
+      assetCnt.textContent = ' · ' + assetKeys.length + ' services';
+      secTitle.appendChild(assetCnt);
       this.els.resultsTree.appendChild(secTitle);
       for (var ai = 0; ai < assetKeys.length; ai++) {
         this.els.resultsTree.appendChild(

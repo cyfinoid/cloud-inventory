@@ -59,6 +59,42 @@
     'sms'
   ];
 
+  /**
+   * Non-inventory services: pricing, governance metadata, advisory APIs, etc.
+   * Skipped during scans (not CORS-related). See plan / README for rationale.
+   */
+  window.AWS_EXCLUDED_SERVICES = [
+    'artifact',
+    'billingconductor',
+    'bcmdataexports',
+    'computeoptimizer',
+    'controlcatalog',
+    'controltower',
+    'costexplorer',
+    'costoptimizationhub',
+    'cognitosync',
+    'cur',
+    'customerprofiles',
+    'health',
+    'lakeformation',
+    'mturk',
+    'pricing',
+    'resourceexplorer2',
+    'resourcegroupstaggingapi',
+    'resiliencehub',
+    'savingsplans',
+    'servicecatalogappregistry',
+    'servicequotas',
+    'sso',
+    'ssoadmin',
+    'sts',
+    'support',
+    'supportapp',
+    'taxsettings',
+    'trustedadvisor',
+    'wellarchitected'
+  ];
+
   /** Top 25 high-value services for Quick scan (keys must exist in AWS_SERVICES). */
   window.AWS_QUICK_SCAN_KEYS = [
     'ec2',
