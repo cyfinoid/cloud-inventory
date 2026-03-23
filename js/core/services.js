@@ -36,16 +36,20 @@
     'chatbot',
     'chime',
     'datapipeline',
+    'elastictranscoder',
     'fms',
     'freetier',
     'globalaccelerator',
     'importexport',
     'lightsail',
     'lookoutmetrics',
+    'mediastore',
     'mediastoredata',
     'neptunedata',
     'networkmanager',
+    'opsworks',
     'qbusiness',
+    'qldb',
     'robomaker',
     'route53recoverycluster',
     'route53recoveryreadiness',
@@ -257,14 +261,14 @@
       category: 'Security',
       global: false,
       sdkClass: 'CognitoIdentity',
-      apis: ['listIdentityPools']
+      apis: [{ api: 'listIdentityPools', params: { MaxResults: 20 } }]
     },
     cognitoidentityserviceprovider: {
       name: 'Cognito User Pools',
       category: 'Security',
       global: false,
       sdkClass: 'CognitoIdentityServiceProvider',
-      apis: ['listUserPools', 'listGroups']
+      apis: [{ api: 'listUserPools', params: { MaxResults: 20 } }]
     },
     comprehend: {
       name: 'Comprehend',
@@ -423,7 +427,7 @@
       category: 'Compute',
       global: false,
       sdkClass: 'EKS',
-      apis: ['listClusters', 'listFargateProfiles']
+      apis: ['listClusters', 'listNodegroups', 'listAddons']
     },
     elasticache: {
       name: 'ElastiCache',
@@ -437,7 +441,7 @@
       category: 'Compute',
       global: false,
       sdkClass: 'ElasticBeanstalk',
-      apis: ['describeApplications', 'describeEnvironments', 'describeConfigurationOptions']
+      apis: ['describeApplications', 'describeEnvironments']
     },
     elastictranscoder: {
       name: 'Elastic Transcoder',
@@ -472,7 +476,7 @@
       category: 'Analytics',
       global: false,
       sdkClass: 'ES',
-      apis: ['listDomainNames', 'listVersions']
+      apis: ['listDomainNames']
     },
     eventbridge: {
       name: 'EventBridge',
@@ -809,14 +813,14 @@
       category: 'Management',
       global: false,
       sdkClass: 'ServiceCatalog',
-      apis: ['listPortfolios', 'listProducts']
+      apis: ['listPortfolios', 'searchProductsAsAdmin']
     },
     ses: {
       name: 'SES',
       category: 'Messaging',
       global: false,
       sdkClass: 'SES',
-      apis: ['listIdentities', 'listConfigurationSets', 'listEmailTemplates']
+      apis: ['listIdentities', 'listConfigurationSets', 'listTemplates']
     },
     shield: {
       name: 'Shield',
@@ -878,7 +882,7 @@
       category: 'Integration',
       global: false,
       sdkClass: 'SWF',
-      apis: ['listDomains']
+      apis: [{ api: 'listDomains', params: { registrationStatus: 'REGISTERED' } }]
     },
     transcribeservice: {
       name: 'Transcribe',
@@ -892,7 +896,7 @@
       category: 'Transfer',
       global: false,
       sdkClass: 'Transfer',
-      apis: ['listServers', 'listUsers']
+      apis: ['listServers', 'listConnectors']
     },
     waf: {
       name: 'WAF Classic',
@@ -900,6 +904,17 @@
       global: false,
       sdkClass: 'WAF',
       apis: ['listWebACLs', 'listRules', 'listByteMatchSets']
+    },
+    wafv2: {
+      name: 'WAFv2',
+      category: 'Security',
+      global: false,
+      sdkClass: 'WAFV2',
+      apis: [
+        { api: 'listWebACLs', params: { Scope: 'REGIONAL' } },
+        { api: 'listIPSets', params: { Scope: 'REGIONAL' } },
+        { api: 'listRuleGroups', params: { Scope: 'REGIONAL' } }
+      ]
     },
     workspaces: {
       name: 'WorkSpaces',

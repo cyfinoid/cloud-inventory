@@ -7,1540 +7,1393 @@
       category: 'Security',
       
       sdkClass: 'AccessAnalyzer',
-      apis: ['ListAccessPreviewFindings', 'ListAccessPreviews', 'ListAnalyzedResources', 'ListAnalyzers', 'ListArchiveRules']
+      apis: ['listAnalyzers', 'listPolicyGenerations']
     },
     account: {
       name: 'Account',
       category: 'Management',
       global: true, 
       sdkClass: 'Account',
-      apis: ['ListRegions']
+      apis: ['listRegions']
     },
     acmpca: {
       name: 'Acmpca',
       category: 'Security',
       
       sdkClass: 'ACMPCA',
-      apis: ['DescribeCertificateAuthority', 'DescribeCertificateAuthorityAuditReport', 'ListCertificateAuthorities', 'ListPermissions']
+      apis: ['listCertificateAuthorities']
     },
     amp: {
       name: 'Amp',
       category: 'Monitoring',
       
       sdkClass: 'Amp',
-      apis: ['DescribeAlertManagerDefinition', 'DescribeLoggingConfiguration', 'DescribeRuleGroupsNamespace', 'DescribeScraper', 'DescribeWorkspace']
+      apis: ['listScrapers', 'listWorkspaces']
     },
     amplifybackend: {
       name: 'Amplifybackend',
       category: 'Monitoring',
       
       sdkClass: 'AmplifyBackend',
-      apis: ['ListBackendJobs', 'ListS3Buckets']
-    },
-    amplifyuibuilder: {
-      name: 'Amplifyuibuilder',
-      category: 'Monitoring',
-      
-      sdkClass: 'AmplifyUIBuilder',
-      apis: ['ListCodegenJobs', 'ListComponents', 'ListForms', 'ListThemes']
+      apis: ['listS3Buckets']
     },
     appconfig: {
       name: 'Appconfig',
       category: 'Developer',
       
       sdkClass: 'AppConfig',
-      apis: ['ListApplications', 'ListConfigurationProfiles', 'ListDeploymentStrategies', 'ListDeployments', 'ListEnvironments']
+      apis: ['listApplications', 'listDeploymentStrategies', 'listExtensionAssociations', 'listExtensions']
     },
     appfabric: {
       name: 'Appfabric',
       category: 'Management',
       
       sdkClass: 'AppFabric',
-      apis: ['ListAppAuthorizations', 'ListAppBundles', 'ListIngestionDestinations', 'ListIngestions']
+      apis: ['listAppBundles']
     },
     appflow: {
       name: 'Appflow',
       category: 'Management',
       
       sdkClass: 'Appflow',
-      apis: ['DescribeConnector', 'DescribeConnectorEntity', 'DescribeConnectorProfiles', 'DescribeConnectors', 'DescribeFlow']
+      apis: ['describeConnectorProfiles', 'describeConnectors', 'listConnectorEntities', 'listConnectors', 'listFlows']
     },
     appintegrations: {
       name: 'Appintegrations',
       category: 'Management',
       
       sdkClass: 'AppIntegrations',
-      apis: ['ListApplicationAssociations', 'ListApplications', 'ListDataIntegrationAssociations', 'ListDataIntegrations', 'ListEventIntegrationAssociations']
-    },
-    applicationautoscaling: {
-      name: 'Applicationautoscaling',
-      category: 'Management',
-      
-      sdkClass: 'ApplicationAutoScaling',
-      apis: ['DescribeScalableTargets', 'DescribeScalingActivities', 'DescribeScalingPolicies', 'DescribeScheduledActions']
+      apis: ['listApplications', 'listDataIntegrations', 'listEventIntegrations']
     },
     applicationsignals: {
       name: 'Applicationsignals',
       category: 'Monitoring',
       
       sdkClass: 'ApplicationSignals',
-      apis: ['ListServiceDependencies', 'ListServiceDependents', 'ListServiceLevelObjectives', 'ListServiceOperations', 'ListServices']
+      apis: ['listServiceLevelObjectives']
     },
     apprunner: {
       name: 'Apprunner',
       category: 'Compute',
       
       sdkClass: 'AppRunner',
-      apis: ['DescribeAutoScalingConfiguration', 'DescribeCustomDomains', 'DescribeObservabilityConfiguration', 'DescribeService', 'DescribeVpcConnector']
+      apis: ['listAutoScalingConfigurations', 'listConnections', 'listObservabilityConfigurations', 'listServices', 'listVpcConnectors']
     },
     appstream: {
       name: 'Appstream',
       category: 'Compute',
       
       sdkClass: 'AppStream',
-      apis: ['DescribeAppBlockBuilderAppBlockAssociations', 'DescribeAppBlockBuilders', 'DescribeAppBlocks', 'DescribeApplicationFleetAssociations', 'DescribeApplications']
+      apis: ['describeAppBlockBuilderAppBlockAssociations', 'describeAppBlockBuilders', 'describeAppBlocks', 'describeApplicationFleetAssociations', 'describeApplications']
     },
     appsync: {
       name: 'Appsync',
       category: 'Management',
       
       sdkClass: 'AppSync',
-      apis: ['ListApiKeys', 'ListDataSources', 'ListDomainNames', 'ListFunctions', 'ListGraphqlApis']
+      apis: ['listDomainNames', 'listGraphqlApis']
     },
     apptest: {
       name: 'Apptest',
       category: 'Analytics',
       
       sdkClass: 'AppTest',
-      apis: ['ListTestCases', 'ListTestConfigurations', 'ListTestRunSteps', 'ListTestRunTestCases', 'ListTestRuns']
+      apis: ['listTestCases', 'listTestConfigurations', 'listTestRuns', 'listTestSuites']
     },
     arczonalshift: {
       name: 'Arczonalshift',
       category: 'Management',
       
       sdkClass: 'ARCZonalShift',
-      apis: ['ListAutoshifts', 'ListManagedResources', 'ListZonalShifts']
+      apis: ['listAutoshifts', 'listManagedResources', 'listZonalShifts']
     },
     artifact: {
       name: 'Artifact',
       category: 'Developer',
       
       sdkClass: 'Artifact',
-      apis: ['ListReports']
+      apis: ['listReports']
     },
     auditmanager: {
       name: 'Auditmanager',
       category: 'Security',
       
       sdkClass: 'AuditManager',
-      apis: ['ListAssessmentControlInsightsByControlDomain', 'ListAssessmentFrameworkShareRequests', 'ListAssessmentFrameworks', 'ListAssessmentReports', 'ListAssessments']
+      apis: ['listAssessmentReports', 'listAssessments', 'listControlDomainInsights', 'listNotifications']
     },
     autoscalingplans: {
       name: 'Autoscalingplans',
       category: 'Management',
       
       sdkClass: 'AutoScalingPlans',
-      apis: ['DescribeScalingPlanResources', 'DescribeScalingPlans']
+      apis: ['describeScalingPlans']
     },
     b2bi: {
       name: 'B2Bi',
       category: 'Management',
       
       sdkClass: 'B2bi',
-      apis: ['ListCapabilities', 'ListPartnerships', 'ListProfiles', 'ListTransformers']
+      apis: ['listCapabilities', 'listPartnerships', 'listProfiles', 'listTransformers']
     },
     backupgateway: {
       name: 'Backupgateway',
       category: 'Management',
       
       sdkClass: 'BackupGateway',
-      apis: ['ListGateways', 'ListHypervisors', 'ListVirtualMachines']
+      apis: ['listGateways', 'listHypervisors', 'listVirtualMachines']
     },
     bcmdataexports: {
       name: 'Bcmdataexports',
       category: 'Management',
       
       sdkClass: 'BCMDataExports',
-      apis: ['ListExecutions', 'ListExports', 'ListTables']
+      apis: ['listExports', 'listTables']
     },
     bedrock: {
       name: 'Bedrock',
       category: 'ML',
       
       sdkClass: 'Bedrock',
-      apis: ['ListCustomModels', 'ListEvaluationJobs', 'ListFoundationModels', 'ListGuardrails', 'ListImportedModels']
+      apis: ['listCustomModels', 'listEvaluationJobs', 'listFoundationModels', 'listGuardrails', 'listImportedModels']
     },
     bedrockagent: {
       name: 'Bedrockagent',
       category: 'ML',
       
       sdkClass: 'BedrockAgent',
-      apis: ['ListAgentActionGroups', 'ListAgentAliases', 'ListAgentKnowledgeBases', 'ListAgentVersions', 'ListAgents']
+      apis: ['listAgents', 'listFlows', 'listKnowledgeBases', 'listPrompts']
     },
     billingconductor: {
       name: 'Billingconductor',
       category: 'Management',
       global: true, 
       sdkClass: 'Billingconductor',
-      apis: ['ListAccountAssociations', 'ListBillingGroupCostReports', 'ListBillingGroups', 'ListCustomLineItemVersions', 'ListCustomLineItems']
-    },
-    braket: {
-      name: 'Braket',
-      category: 'ML',
-      
-      sdkClass: 'Braket',
-      apis: ['GetDevice']
-    },
-    budgets: {
-      name: 'Budgets',
-      category: 'Management',
-      
-      sdkClass: 'Budgets',
-      apis: ['DescribeBudget', 'DescribeBudgetAction', 'DescribeBudgetActionHistories', 'DescribeBudgetActionsForAccount', 'DescribeBudgetActionsForBudget']
+      apis: ['listAccountAssociations', 'listBillingGroupCostReports', 'listBillingGroups', 'listCustomLineItems', 'listPricingPlans']
     },
     chimesdkidentity: {
       name: 'Chimesdkidentity',
       category: 'Analytics',
       
       sdkClass: 'ChimeSDKIdentity',
-      apis: ['DescribeAppInstance', 'DescribeAppInstanceAdmin', 'DescribeAppInstanceBot', 'DescribeAppInstanceUser', 'DescribeAppInstanceUserEndpoint']
+      apis: ['listAppInstances']
     },
     chimesdkmediapipelines: {
       name: 'Chimesdkmediapipelines',
       category: 'Analytics',
       
       sdkClass: 'ChimeSDKMediaPipelines',
-      apis: ['ListMediaCapturePipelines', 'ListMediaInsightsPipelineConfigurations', 'ListMediaPipelineKinesisVideoStreamPools', 'ListMediaPipelines']
-    },
-    chimesdkmeetings: {
-      name: 'Chimesdkmeetings',
-      category: 'Analytics',
-      
-      sdkClass: 'ChimeSDKMeetings',
-      apis: ['ListAttendees']
+      apis: ['listMediaCapturePipelines', 'listMediaInsightsPipelineConfigurations', 'listMediaPipelineKinesisVideoStreamPools', 'listMediaPipelines']
     },
     chimesdkmessaging: {
       name: 'Chimesdkmessaging',
       category: 'Analytics',
       
       sdkClass: 'ChimeSDKMessaging',
-      apis: ['DescribeChannel', 'DescribeChannelBan', 'DescribeChannelFlow', 'DescribeChannelMembership', 'DescribeChannelMembershipForAppInstanceUser']
+      apis: ['getMessagingSessionEndpoint']
     },
     chimesdkvoice: {
       name: 'Chimesdkvoice',
       category: 'Analytics',
       
       sdkClass: 'ChimeSDKVoice',
-      apis: ['ListAvailableVoiceConnectorRegions', 'ListPhoneNumberOrders', 'ListPhoneNumbers', 'ListProxySessions', 'ListSipMediaApplications']
+      apis: ['listAvailableVoiceConnectorRegions', 'listPhoneNumberOrders', 'listPhoneNumbers', 'listSipMediaApplications', 'listSipRules']
     },
     cleanrooms: {
       name: 'Cleanrooms',
       category: 'Management',
       
       sdkClass: 'CleanRooms',
-      apis: ['ListAnalysisTemplates', 'ListCollaborationAnalysisTemplates', 'ListCollaborationConfiguredAudienceModelAssociations', 'ListCollaborationIdNamespaceAssociations', 'ListCollaborationPrivacyBudgetTemplates']
+      apis: ['listCollaborations', 'listConfiguredTables', 'listMemberships']
     },
     cleanroomsml: {
       name: 'Cleanroomsml',
       category: 'Management',
       
       sdkClass: 'CleanRoomsML',
-      apis: ['ListAudienceExportJobs', 'ListAudienceGenerationJobs', 'ListAudienceModels', 'ListConfiguredAudienceModels', 'ListTrainingDatasets']
+      apis: ['listAudienceExportJobs', 'listAudienceGenerationJobs', 'listAudienceModels', 'listConfiguredAudienceModels', 'listTrainingDatasets']
     },
     cloud9: {
       name: 'Cloud9',
       category: 'Management',
       
       sdkClass: 'Cloud9',
-      apis: ['DescribeEnvironmentMemberships', 'DescribeEnvironmentStatus', 'DescribeEnvironments', 'ListEnvironments']
+      apis: ['describeEnvironmentMemberships', 'listEnvironments']
     },
     cloudcontrol: {
       name: 'Cloudcontrol',
       category: 'Management',
       
       sdkClass: 'CloudControl',
-      apis: ['ListResourceRequests', 'ListResources']
+      apis: ['listResourceRequests']
     },
     clouddirectory: {
       name: 'Clouddirectory',
       category: 'Management',
       
       sdkClass: 'CloudDirectory',
-      apis: ['ListAppliedSchemaArns', 'ListAttachedIndices', 'ListDevelopmentSchemaArns', 'ListDirectories', 'ListFacetAttributes']
+      apis: ['listDevelopmentSchemaArns', 'listDirectories', 'listManagedSchemaArns', 'listPublishedSchemaArns']
     },
     codecatalyst: {
       name: 'Codecatalyst',
       category: 'Developer',
       
       sdkClass: 'CodeCatalyst',
-      apis: ['ListAccessTokens', 'ListDevEnvironmentSessions', 'ListDevEnvironments', 'ListEventLogs', 'ListProjects']
+      apis: ['listAccessTokens', 'listSpaces']
     },
     codeconnections: {
       name: 'Codeconnections',
       category: 'Developer',
       
       sdkClass: 'CodeConnections',
-      apis: ['ListConnections', 'ListHosts', 'ListRepositoryLinks', 'ListRepositorySyncDefinitions', 'ListSyncConfigurations']
+      apis: ['listConnections', 'listHosts', 'listRepositoryLinks']
     },
     codeguruprofiler: {
       name: 'Codeguruprofiler',
       category: 'Developer',
       
       sdkClass: 'CodeGuruProfiler',
-      apis: ['DescribeProfilingGroup', 'ListFindingsReports', 'ListProfileTimes', 'ListProfilingGroups']
+      apis: ['listProfilingGroups']
     },
     codegurureviewer: {
       name: 'Codegurureviewer',
       category: 'Developer',
       
       sdkClass: 'CodeGuruReviewer',
-      apis: ['DescribeCodeReview', 'DescribeRecommendationFeedback', 'DescribeRepositoryAssociation', 'ListCodeReviews', 'ListRecommendationFeedback']
+      apis: ['listRepositoryAssociations']
     },
     codegurusecurity: {
       name: 'Codegurusecurity',
       category: 'Developer',
       
       sdkClass: 'CodeGuruSecurity',
-      apis: ['ListFindingsMetrics', 'ListScans']
+      apis: ['listScans']
     },
     codestarconnections: {
       name: 'Codestarconnections',
       category: 'Analytics',
       
       sdkClass: 'CodeStarconnections',
-      apis: ['ListConnections', 'ListHosts', 'ListRepositoryLinks', 'ListRepositorySyncDefinitions', 'ListSyncConfigurations']
+      apis: ['listConnections', 'listHosts', 'listRepositoryLinks']
     },
     codestarnotifications: {
       name: 'Codestarnotifications',
       category: 'Analytics',
       
       sdkClass: 'CodeStarNotifications',
-      apis: ['DescribeNotificationRule', 'ListEventTypes', 'ListNotificationRules', 'ListTargets']
+      apis: ['listEventTypes', 'listNotificationRules', 'listTargets']
     },
     cognitosync: {
       name: 'Cognitosync',
       category: 'Management',
       
       sdkClass: 'CognitoSync',
-      apis: ['DescribeDataset', 'DescribeIdentityPoolUsage', 'DescribeIdentityUsage', 'ListDatasets', 'ListIdentityPoolUsage']
+      apis: ['listIdentityPoolUsage']
     },
     comprehendmedical: {
       name: 'Comprehendmedical',
       category: 'ML',
       
       sdkClass: 'ComprehendMedical',
-      apis: ['DescribeEntitiesDetectionV2Job', 'DescribeICD10CMInferenceJob', 'DescribePHIDetectionJob', 'DescribeRxNormInferenceJob', 'DescribeSNOMEDCTInferenceJob']
+      apis: ['listEntitiesDetectionV2Jobs', 'listICD10CMInferenceJobs', 'listPHIDetectionJobs', 'listRxNormInferenceJobs', 'listSNOMEDCTInferenceJobs']
     },
     computeoptimizer: {
       name: 'Computeoptimizer',
       category: 'Management',
       
       sdkClass: 'ComputeOptimizer',
-      apis: ['DescribeRecommendationExportJobs']
+      apis: ['describeRecommendationExportJobs']
     },
     connectcampaigns: {
       name: 'Connectcampaigns',
       category: 'Monitoring',
       
       sdkClass: 'ConnectCampaigns',
-      apis: ['DescribeCampaign', 'ListCampaigns']
+      apis: ['listCampaigns']
     },
     connectcases: {
       name: 'Connectcases',
       category: 'Analytics',
       
       sdkClass: 'ConnectCases',
-      apis: ['ListCasesForContact', 'ListDomains', 'ListFieldOptions', 'ListFields', 'ListLayouts']
-    },
-    connectcontactlens: {
-      name: 'Connectcontactlens',
-      category: 'Messaging',
-      
-      sdkClass: 'ConnectContactLens',
-      apis: ['ListRealtimeContactAnalysisSegments']
+      apis: ['listDomains']
     },
     controlcatalog: {
       name: 'Controlcatalog',
       category: 'Management',
       
       sdkClass: 'ControlCatalog',
-      apis: ['ListCommonControls', 'ListControls', 'ListDomains', 'ListObjectives']
+      apis: ['listCommonControls', 'listControls', 'listDomains', 'listObjectives']
     },
     controltower: {
       name: 'Controltower',
       category: 'Management',
       
       sdkClass: 'ControlTower',
-      apis: ['ListBaselines', 'ListControlOperations', 'ListEnabledBaselines', 'ListEnabledControls', 'ListLandingZoneOperations']
+      apis: ['listBaselines', 'listControlOperations', 'listEnabledBaselines', 'listEnabledControls', 'listLandingZoneOperations']
     },
     costexplorer: {
       name: 'Costexplorer',
       category: 'Management',
       
       sdkClass: 'CostExplorer',
-      apis: ['DescribeCostCategoryDefinition', 'ListCostCategoryDefinitions', 'ListSavingsPlansPurchaseRecommendationGeneration']
+      apis: ['listCostCategoryDefinitions', 'listSavingsPlansPurchaseRecommendationGeneration']
     },
     costoptimizationhub: {
       name: 'Costoptimizationhub',
       category: 'Management',
       
       sdkClass: 'CostOptimizationHub',
-      apis: ['ListEnrollmentStatuses', 'ListRecommendationSummaries', 'ListRecommendations']
+      apis: ['listEnrollmentStatuses', 'listRecommendations']
     },
     customerprofiles: {
       name: 'Customerprofiles',
       category: 'Analytics',
       
       sdkClass: 'CustomerProfiles',
-      apis: ['ListAccountIntegrations', 'ListCalculatedAttributeDefinitions', 'ListCalculatedAttributesForProfile', 'ListDomains', 'ListEventStreams']
+      apis: ['listDomains', 'listProfileObjectTypeTemplates']
     },
     databrew: {
       name: 'Databrew',
       category: 'Management',
       
       sdkClass: 'DataBrew',
-      apis: ['DescribeDataset', 'DescribeJob', 'DescribeJobRun', 'DescribeProject', 'DescribeRecipe']
+      apis: ['listDatasets', 'listJobs', 'listProjects', 'listRecipes', 'listRulesets']
     },
     dataexchange: {
       name: 'Dataexchange',
       category: 'Management',
       
       sdkClass: 'DataExchange',
-      apis: ['ListDataSetRevisions', 'ListDataSets', 'ListEventActions', 'ListJobs', 'ListRevisionAssets']
+      apis: ['listDataSets', 'listEventActions', 'listJobs']
     },
     datasync: {
       name: 'Datasync',
       category: 'Management',
       
       sdkClass: 'DataSync',
-      apis: ['DescribeAgent', 'DescribeDiscoveryJob', 'DescribeLocationAzureBlob', 'DescribeLocationEfs', 'DescribeLocationFsxLustre']
+      apis: ['listAgents', 'listDiscoveryJobs', 'listLocations', 'listStorageSystems', 'listTaskExecutions']
     },
     datazone: {
       name: 'Datazone',
       category: 'Management',
       
       sdkClass: 'DataZone',
-      apis: ['ListAssetFilters', 'ListAssetRevisions', 'ListDataProductRevisions', 'ListDataSourceRunActivities', 'ListDataSourceRuns']
+      apis: ['listDomains']
     },
     deadline: {
       name: 'Deadline',
       category: 'Compute',
       
       sdkClass: 'Deadline',
-      apis: ['ListAvailableMeteredProducts', 'ListBudgets', 'ListFarmMembers', 'ListFarms', 'ListFleetMembers']
+      apis: ['listAvailableMeteredProducts', 'listFarms', 'listLicenseEndpoints', 'listMonitors']
     },
     detective: {
       name: 'Detective',
       category: 'Security',
       
       sdkClass: 'Detective',
-      apis: ['DescribeOrganizationConfiguration', 'ListDatasourcePackages', 'ListGraphs', 'ListIndicators', 'ListInvestigations']
+      apis: ['listGraphs', 'listInvitations', 'listOrganizationAdminAccounts']
     },
     devopsguru: {
       name: 'Devopsguru',
       category: 'Monitoring',
       
       sdkClass: 'DevOpsGuru',
-      apis: ['DescribeAccountHealth', 'DescribeAccountOverview', 'DescribeAnomaly', 'DescribeEventSourcesConfig', 'DescribeFeedback']
+      apis: ['describeAccountHealth', 'describeEventSourcesConfig', 'describeFeedback', 'describeOrganizationHealth', 'describeServiceIntegration']
     },
     directoryservice: {
       name: 'Directoryservice',
       category: 'Management',
       
       sdkClass: 'DirectoryService',
-      apis: ['DescribeCertificate', 'DescribeClientAuthenticationSettings', 'DescribeConditionalForwarders', 'DescribeDirectories', 'DescribeDomainControllers']
+      apis: ['describeDirectories', 'describeEventTopics', 'describeSnapshots', 'describeTrusts', 'listLogSubscriptions']
     },
     discovery: {
       name: 'Discovery',
       category: 'Management',
       
       sdkClass: 'Discovery',
-      apis: ['DescribeAgents', 'DescribeBatchDeleteConfigurationTask', 'DescribeConfigurations', 'DescribeContinuousExports', 'DescribeExportConfigurations']
+      apis: ['describeAgents', 'describeContinuousExports', 'describeExportConfigurations', 'describeExportTasks', 'describeImportTasks']
     },
     docdbelastic: {
       name: 'Docdbelastic',
       category: 'Database',
       
       sdkClass: 'DocDBElastic',
-      apis: ['ListClusterSnapshots', 'ListClusters']
+      apis: ['listClusterSnapshots', 'listClusters']
     },
     drs: {
       name: 'Drs',
       category: 'Management',
       
       sdkClass: 'Drs',
-      apis: ['DescribeJobLogItems', 'DescribeJobs', 'DescribeLaunchConfigurationTemplates', 'DescribeRecoveryInstances', 'DescribeRecoverySnapshots']
-    },
-    ebs: {
-      name: 'Ebs',
-      category: 'Storage',
-      
-      sdkClass: 'EBS',
-      apis: ['ListChangedBlocks', 'ListSnapshotBlocks']
+      apis: ['describeJobs', 'describeLaunchConfigurationTemplates', 'describeRecoveryInstances', 'describeReplicationConfigurationTemplates', 'describeSourceNetworks']
     },
     ecrpublic: {
       name: 'Ecrpublic',
       category: 'Management',
       
       sdkClass: 'ECRPUBLIC',
-      apis: ['DescribeImages', 'DescribeRegistries', 'DescribeRepositories']
+      apis: ['describeRegistries', 'describeRepositories']
     },
     elasticinference: {
       name: 'Elasticinference',
       category: 'Compute',
       
       sdkClass: 'ElasticInference',
-      apis: ['DescribeAcceleratorOfferings', 'DescribeAcceleratorTypes', 'DescribeAccelerators']
+      apis: ['describeAcceleratorTypes', 'describeAccelerators']
     },
     emrcontainers: {
       name: 'Emrcontainers',
       category: 'Management',
       
       sdkClass: 'EMRcontainers',
-      apis: ['DescribeJobRun', 'DescribeJobTemplate', 'DescribeManagedEndpoint', 'DescribeSecurityConfiguration', 'DescribeVirtualCluster']
+      apis: ['listJobTemplates', 'listSecurityConfigurations', 'listVirtualClusters']
     },
     emrserverless: {
       name: 'Emrserverless',
       category: 'Analytics',
       
       sdkClass: 'EMRServerless',
-      apis: ['ListApplications', 'ListJobRunAttempts', 'ListJobRuns']
+      apis: ['listApplications']
     },
     entityresolution: {
       name: 'Entityresolution',
       category: 'Analytics',
       
       sdkClass: 'EntityResolution',
-      apis: ['ListIdMappingJobs', 'ListIdMappingWorkflows', 'ListIdNamespaces', 'ListMatchingJobs', 'ListMatchingWorkflows']
+      apis: ['listIdMappingWorkflows', 'listIdNamespaces', 'listMatchingWorkflows', 'listProviderServices', 'listSchemaMappings']
     },
     evidently: {
       name: 'Evidently',
       category: 'Management',
       
       sdkClass: 'Evidently',
-      apis: ['ListExperiments', 'ListFeatures', 'ListLaunches', 'ListProjects', 'ListSegmentReferences']
+      apis: ['listProjects', 'listSegments']
     },
     finspace: {
       name: 'Finspace',
       category: 'Compute',
       
       sdkClass: 'Finspace',
-      apis: ['ListEnvironments', 'ListKxChangesets', 'ListKxClusterNodes', 'ListKxClusters', 'ListKxDatabases']
+      apis: ['listEnvironments', 'listKxEnvironments']
     },
     finspacedata: {
       name: 'Finspacedata',
       category: 'Management',
       
       sdkClass: 'Finspacedata',
-      apis: ['ListChangesets', 'ListDataViews', 'ListDatasets', 'ListPermissionGroups', 'ListPermissionGroupsByUser']
+      apis: ['listDatasets']
     },
     fis: {
       name: 'Fis',
       category: 'Monitoring',
       
       sdkClass: 'Fis',
-      apis: ['ListActions', 'ListExperimentResolvedTargets', 'ListExperimentTargetAccountConfigurations', 'ListExperimentTemplates', 'ListExperiments']
+      apis: ['listActions', 'listExperimentTemplates', 'listExperiments', 'listTargetResourceTypes']
     },
     forecastservice: {
       name: 'Forecastservice',
       category: 'ML',
       
       sdkClass: 'ForecastService',
-      apis: ['DescribeAutoPredictor', 'DescribeDataset', 'DescribeDatasetGroup', 'DescribeDatasetImportJob', 'DescribeExplainability']
+      apis: ['listDatasetGroups', 'listDatasetImportJobs', 'listDatasets', 'listExplainabilities', 'listExplainabilityExports']
     },
     frauddetector: {
       name: 'Frauddetector',
       category: 'Security',
       
       sdkClass: 'FraudDetector',
-      apis: ['DescribeDetector', 'DescribeModelVersions', 'ListEventPredictions']
+      apis: ['describeModelVersions', 'listEventPredictions']
     },
     gamelift: {
       name: 'Gamelift',
       category: 'Compute',
       
       sdkClass: 'GameLift',
-      apis: ['DescribeAlias', 'DescribeBuild', 'DescribeCompute', 'DescribeContainerGroupDefinition', 'DescribeEC2InstanceLimits']
+      apis: ['describeEC2InstanceLimits', 'describeFleetAttributes', 'describeFleetCapacity', 'describeFleetUtilization', 'describeGameSessionDetails']
     },
     grafana: {
       name: 'Grafana',
       category: 'Monitoring',
       
       sdkClass: 'Grafana',
-      apis: ['DescribeWorkspace', 'DescribeWorkspaceAuthentication', 'DescribeWorkspaceConfiguration', 'ListPermissions', 'ListWorkspaceServiceAccountTokens']
+      apis: ['listWorkspaces']
     },
     greengrassv2: {
       name: 'Greengrassv2',
       category: 'IoT',
       
       sdkClass: 'GreengrassV2',
-      apis: ['DescribeComponent', 'ListClientDevicesAssociatedWithCoreDevice', 'ListComponentVersions', 'ListComponents', 'ListCoreDevices']
+      apis: ['listComponents', 'listCoreDevices', 'listDeployments']
     },
     groundstation: {
       name: 'Groundstation',
       category: 'Management',
       
       sdkClass: 'GroundStation',
-      apis: ['DescribeContact', 'DescribeEphemeris', 'ListConfigs', 'ListContacts', 'ListDataflowEndpointGroups']
+      apis: ['listConfigs', 'listDataflowEndpointGroups', 'listGroundStations', 'listMissionProfiles', 'listSatellites']
     },
     health: {
       name: 'Health',
       category: 'Management',
       
       sdkClass: 'Health',
-      apis: ['DescribeAffectedAccountsForOrganization', 'DescribeAffectedEntities', 'DescribeAffectedEntitiesForOrganization', 'DescribeEntityAggregates', 'DescribeEntityAggregatesForOrganization']
+      apis: ['describeAffectedEntitiesForOrganization', 'describeEntityAggregates', 'describeEventTypes', 'describeEvents', 'describeEventsForOrganization']
     },
     healthlake: {
       name: 'Healthlake',
       category: 'ML',
       
       sdkClass: 'HealthLake',
-      apis: ['DescribeFHIRDatastore', 'DescribeFHIRExportJob', 'DescribeFHIRImportJob', 'ListFHIRDatastores', 'ListFHIRExportJobs']
-    },
-    identitystore: {
-      name: 'Identitystore',
-      category: 'Management',
-      
-      sdkClass: 'IdentityStore',
-      apis: ['DescribeGroup', 'DescribeGroupMembership', 'DescribeUser', 'ListGroupMemberships', 'ListGroupMembershipsForMember']
+      apis: ['listFHIRDatastores']
     },
     imagebuilder: {
       name: 'Imagebuilder',
       category: 'Compute',
       
       sdkClass: 'Imagebuilder',
-      apis: ['ListComponentBuildVersions', 'ListComponents', 'ListContainerRecipes', 'ListDistributionConfigurations', 'ListImageBuildVersions']
+      apis: ['listComponents', 'listContainerRecipes', 'listDistributionConfigurations', 'listImagePipelines', 'listImageRecipes']
     },
     inspector2: {
       name: 'Inspector2',
       category: 'Security',
       
       sdkClass: 'Inspector2',
-      apis: ['DescribeOrganizationConfiguration', 'ListAccountPermissions', 'ListCisScanConfigurations', 'ListCisScanResultsAggregatedByChecks', 'ListCisScanResultsAggregatedByTargetResource']
+      apis: ['describeOrganizationConfiguration', 'listAccountPermissions', 'listCisScanConfigurations', 'listCisScans', 'listCoverage']
     },
     internetmonitor: {
       name: 'Internetmonitor',
       category: 'Monitoring',
       
       sdkClass: 'InternetMonitor',
-      apis: ['ListHealthEvents', 'ListInternetEvents', 'ListMonitors']
+      apis: ['listInternetEvents', 'listMonitors']
     },
     iot1clickdevicesservice: {
       name: 'Iot1Clickdevicesservice',
       category: 'Analytics',
       
       sdkClass: 'IoT1ClickDevicesService',
-      apis: ['DescribeDevice', 'ListDeviceEvents', 'ListDevices']
+      apis: ['listDevices']
     },
     iot1clickprojects: {
       name: 'Iot1Clickprojects',
       category: 'IoT',
       
       sdkClass: 'IoT1ClickProjects',
-      apis: ['DescribePlacement', 'DescribeProject', 'ListPlacements', 'ListProjects']
+      apis: ['listProjects']
     },
     iotdeviceadvisor: {
       name: 'Iotdeviceadvisor',
       category: 'IoT',
       
       sdkClass: 'IotDeviceAdvisor',
-      apis: ['ListSuiteDefinitions', 'ListSuiteRuns']
+      apis: ['listSuiteDefinitions', 'listSuiteRuns']
     },
     iotevents: {
       name: 'Iotevents',
       category: 'IoT',
       
       sdkClass: 'IoTEvents',
-      apis: ['DescribeAlarmModel', 'DescribeDetectorModel', 'DescribeDetectorModelAnalysis', 'DescribeInput', 'DescribeLoggingOptions']
-    },
-    ioteventsdata: {
-      name: 'Ioteventsdata',
-      category: 'IoT',
-      
-      sdkClass: 'IoTEventsData',
-      apis: ['DescribeAlarm', 'DescribeDetector', 'ListAlarms', 'ListDetectors']
+      apis: ['describeLoggingOptions', 'listAlarmModels', 'listDetectorModels', 'listInputs']
     },
     iotfleetwise: {
       name: 'Iotfleetwise',
       category: 'IoT',
       
       sdkClass: 'IoTFleetWise',
-      apis: ['ListCampaigns', 'ListDecoderManifestNetworkInterfaces', 'ListDecoderManifestSignals', 'ListDecoderManifests', 'ListFleets']
+      apis: ['listCampaigns', 'listDecoderManifests', 'listFleets', 'listModelManifests', 'listSignalCatalogs']
     },
     iotsecuretunneling: {
       name: 'Iotsecuretunneling',
       category: 'IoT',
       
       sdkClass: 'IoTSecureTunneling',
-      apis: ['DescribeTunnel', 'ListTunnels']
+      apis: ['listTunnels']
     },
     iotsitewise: {
       name: 'Iotsitewise',
       category: 'IoT',
       
       sdkClass: 'IoTSiteWise',
-      apis: ['DescribeAccessPolicy', 'DescribeAction', 'DescribeAsset', 'DescribeAssetCompositeModel', 'DescribeAssetModel']
+      apis: ['describeDefaultEncryptionConfiguration', 'describeLoggingOptions', 'describeStorageConfiguration', 'describeTimeSeries', 'listAccessPolicies']
     },
     iotthingsgraph: {
       name: 'Iotthingsgraph',
       category: 'IoT',
       
       sdkClass: 'IoTThingsGraph',
-      apis: ['DescribeNamespace', 'ListFlowExecutionMessages']
+      apis: ['describeNamespace']
     },
     iottwinmaker: {
       name: 'Iottwinmaker',
       category: 'IoT',
       
       sdkClass: 'IoTTwinMaker',
-      apis: ['ListComponentTypes', 'ListComponents', 'ListEntities', 'ListMetadataTransferJobs', 'ListProperties']
+      apis: ['listWorkspaces']
     },
     iotwireless: {
       name: 'Iotwireless',
       category: 'Analytics',
       
       sdkClass: 'IoTWireless',
-      apis: ['ListDestinations', 'ListDeviceProfiles', 'ListDevicesForWirelessDeviceImportTask', 'ListEventConfigurations', 'ListFuotaTasks']
+      apis: ['listDestinations', 'listDeviceProfiles', 'listFuotaTasks', 'listMulticastGroups', 'listNetworkAnalyzerConfigurations']
     },
     ivs: {
       name: 'Ivs',
       category: 'Management',
       
       sdkClass: 'IVS',
-      apis: ['ListChannels', 'ListPlaybackKeyPairs', 'ListPlaybackRestrictionPolicies', 'ListRecordingConfigurations', 'ListStreamKeys']
+      apis: ['listChannels', 'listPlaybackKeyPairs', 'listPlaybackRestrictionPolicies', 'listRecordingConfigurations', 'listStreams']
     },
     ivschat: {
       name: 'Ivschat',
       category: 'Management',
       
       sdkClass: 'Ivschat',
-      apis: ['ListLoggingConfigurations', 'ListRooms']
+      apis: ['listLoggingConfigurations', 'listRooms']
     },
     ivsrealtime: {
       name: 'Ivsrealtime',
       category: 'Management',
       
       sdkClass: 'IVSRealTime',
-      apis: ['ListCompositions', 'ListEncoderConfigurations', 'ListParticipantEvents', 'ListParticipants', 'ListPublicKeys']
+      apis: ['listCompositions', 'listEncoderConfigurations', 'listPublicKeys', 'listStages', 'listStorageConfigurations']
     },
     kafkaconnect: {
       name: 'Kafkaconnect',
       category: 'Analytics',
       
       sdkClass: 'KafkaConnect',
-      apis: ['DescribeConnector', 'DescribeCustomPlugin', 'DescribeWorkerConfiguration', 'ListConnectors', 'ListCustomPlugins']
+      apis: ['listConnectors', 'listCustomPlugins', 'listWorkerConfigurations']
     },
     kendra: {
       name: 'Kendra',
       category: 'ML',
       
       sdkClass: 'Kendra',
-      apis: ['DescribeAccessControlConfiguration', 'DescribeDataSource', 'DescribeExperience', 'DescribeFaq', 'DescribeFeaturedResultsSet']
+      apis: ['listIndices']
     },
     kendraranking: {
       name: 'Kendraranking',
       category: 'ML',
       
       sdkClass: 'KendraRanking',
-      apis: ['DescribeRescoreExecutionPlan', 'ListRescoreExecutionPlans']
+      apis: ['listRescoreExecutionPlans']
     },
     keyspaces: {
       name: 'Keyspaces',
       category: 'Database',
       
       sdkClass: 'Keyspaces',
-      apis: ['ListKeyspaces', 'ListTables']
+      apis: ['listKeyspaces']
     },
     kinesisanalytics: {
       name: 'Kinesisanalytics',
       category: 'Analytics',
       
       sdkClass: 'KinesisAnalytics',
-      apis: ['DescribeApplication', 'DescribeApplicationOperation', 'DescribeApplicationSnapshot', 'DescribeApplicationVersion', 'ListApplicationOperations']
+      apis: ['listApplications']
     },
     lakeformation: {
       name: 'Lakeformation',
       category: 'Management',
       
       sdkClass: 'LakeFormation',
-      apis: ['DescribeLakeFormationIdentityCenterConfiguration', 'DescribeResource', 'DescribeTransaction', 'ListDataCellsFilter', 'ListLakeFormationOptIns']
+      apis: ['describeLakeFormationIdentityCenterConfiguration', 'listDataCellsFilter', 'listLakeFormationOptIns', 'listPermissions', 'listResources']
     },
     launchwizard: {
       name: 'Launchwizard',
       category: 'Management',
       
       sdkClass: 'LaunchWizard',
-      apis: ['ListDeploymentEvents', 'ListDeployments', 'ListWorkloadDeploymentPatterns', 'ListWorkloads']
+      apis: ['listDeployments', 'listWorkloads']
     },
     lexmodelbuildingservice: {
       name: 'Lexmodelbuildingservice',
       category: 'Developer',
       
       sdkClass: 'LexModelBuildingService',
-      apis: ['GetBot']
+      apis: ['getBots']
     },
     lexmodelsv2: {
       name: 'Lexmodelsv2',
       category: 'Management',
       
       sdkClass: 'LexModelsV2',
-      apis: ['DescribeBot', 'DescribeBotAlias', 'DescribeBotLocale', 'DescribeBotRecommendation', 'DescribeBotReplica']
+      apis: ['listBots', 'listExports', 'listImports', 'listTestExecutions', 'listTestSets']
     },
     licensemanagerlinuxsubscriptions: {
       name: 'Licensemanagerlinuxsubscriptions',
       category: 'Management',
       
       sdkClass: 'LicenseManagerLinuxSubscriptions',
-      apis: ['ListLinuxSubscriptionInstances', 'ListLinuxSubscriptions', 'ListRegisteredSubscriptionProviders']
+      apis: ['listLinuxSubscriptionInstances', 'listLinuxSubscriptions', 'listRegisteredSubscriptionProviders']
     },
     licensemanagerusersubscriptions: {
       name: 'Licensemanagerusersubscriptions',
       category: 'Management',
       
       sdkClass: 'LicenseManagerUserSubscriptions',
-      apis: ['ListIdentityProviders', 'ListInstances', 'ListProductSubscriptions', 'ListUserAssociations']
+      apis: ['listIdentityProviders', 'listInstances']
     },
     location: {
       name: 'Location',
       category: 'Management',
       
       sdkClass: 'Location',
-      apis: ['DescribeGeofenceCollection', 'DescribeKey', 'DescribeMap', 'DescribePlaceIndex', 'DescribeRouteCalculator']
+      apis: ['listGeofenceCollections', 'listKeys', 'listMaps', 'listPlaceIndexes', 'listRouteCalculators']
     },
     lookoutequipment: {
       name: 'Lookoutequipment',
       category: 'ML',
       
       sdkClass: 'LookoutEquipment',
-      apis: ['DescribeDataIngestionJob', 'DescribeDataset', 'DescribeInferenceScheduler', 'DescribeLabel', 'DescribeLabelGroup']
+      apis: ['listDataIngestionJobs', 'listDatasets', 'listInferenceSchedulers', 'listLabelGroups', 'listModels']
     },
     lookoutvision: {
       name: 'Lookoutvision',
       category: 'ML',
       
       sdkClass: 'LookoutVision',
-      apis: ['DescribeDataset', 'DescribeModel', 'DescribeModelPackagingJob', 'DescribeProject', 'ListDatasetEntries']
+      apis: ['listProjects']
     },
     m2: {
       name: 'M2',
       category: 'Compute',
       
       sdkClass: 'M2',
-      apis: ['ListApplicationVersions', 'ListApplications', 'ListBatchJobDefinitions', 'ListBatchJobExecutions', 'ListBatchJobRestartPoints']
+      apis: ['listApplications', 'listEngineVersions', 'listEnvironments']
     },
     mailmanager: {
       name: 'Mailmanager',
       category: 'Management',
       
       sdkClass: 'MailManager',
-      apis: ['ListAddonInstances', 'ListAddonSubscriptions', 'ListArchiveExports', 'ListArchiveSearches', 'ListArchives']
+      apis: ['listAddonInstances', 'listAddonSubscriptions', 'listArchives', 'listIngressPoints', 'listRelays']
     },
     managedblockchain: {
       name: 'Managedblockchain',
       category: 'Management',
       
       sdkClass: 'ManagedBlockchain',
-      apis: ['ListAccessors', 'ListInvitations', 'ListMembers', 'ListNetworks', 'ListNodes']
-    },
-    managedblockchainquery: {
-      name: 'Managedblockchainquery',
-      category: 'Management',
-      
-      sdkClass: 'ManagedBlockchainQuery',
-      apis: ['ListAssetContracts', 'ListFilteredTransactionEvents', 'ListTokenBalances', 'ListTransactionEvents', 'ListTransactions']
-    },
-    marketplaceagreement: {
-      name: 'Marketplaceagreement',
-      category: 'Management',
-      
-      sdkClass: 'MarketplaceAgreement',
-      apis: ['DescribeAgreement']
-    },
-    marketplacecatalog: {
-      name: 'Marketplacecatalog',
-      category: 'Management',
-      
-      sdkClass: 'MarketplaceCatalog',
-      apis: ['DescribeChangeSet', 'DescribeEntity', 'ListChangeSets', 'ListEntities']
-    },
-    marketplacedeployment: {
-      name: 'Marketplacedeployment',
-      category: 'Developer',
-      
-      sdkClass: 'MarketplaceDeployment',
-      apis: ['ListTagsForResource']
-    },
-    marketplaceentitlementservice: {
-      name: 'Marketplaceentitlementservice',
-      category: 'Management',
-      
-      sdkClass: 'MarketplaceEntitlementService',
-      apis: ['GetEntitlements']
+      apis: ['listAccessors', 'listInvitations', 'listNetworks']
     },
     mediaconvert: {
       name: 'Mediaconvert',
       category: 'Management',
       
       sdkClass: 'MediaConvert',
-      apis: ['DescribeEndpoints', 'ListJobTemplates', 'ListJobs', 'ListPresets', 'ListQueues']
+      apis: ['describeEndpoints', 'listJobTemplates', 'listJobs', 'listPresets', 'listQueues']
     },
     medialive: {
       name: 'Medialive',
       category: 'Management',
       
       sdkClass: 'MediaLive',
-      apis: ['DescribeAccountConfiguration', 'DescribeChannel', 'DescribeInput', 'DescribeInputDevice', 'DescribeInputDeviceThumbnail']
+      apis: ['describeAccountConfiguration', 'listChannels', 'listCloudWatchAlarmTemplateGroups', 'listCloudWatchAlarmTemplates', 'listEventBridgeRuleTemplateGroups']
     },
     mediapackage: {
       name: 'Mediapackage',
       category: 'Management',
       
       sdkClass: 'MediaPackage',
-      apis: ['DescribeChannel', 'DescribeHarvestJob', 'DescribeOriginEndpoint', 'ListChannels', 'ListHarvestJobs']
+      apis: ['listChannels', 'listHarvestJobs', 'listOriginEndpoints']
     },
     mediapackagev2: {
       name: 'Mediapackagev2',
       category: 'Management',
       
       sdkClass: 'MediaPackageV2',
-      apis: ['ListChannelGroups', 'ListChannels', 'ListOriginEndpoints']
+      apis: ['listChannelGroups']
     },
     mediapackagevod: {
       name: 'Mediapackagevod',
       category: 'Management',
       
       sdkClass: 'MediaPackageVod',
-      apis: ['DescribeAsset', 'DescribePackagingConfiguration', 'DescribePackagingGroup', 'ListAssets', 'ListPackagingConfigurations']
+      apis: ['listAssets', 'listPackagingConfigurations', 'listPackagingGroups']
     },
     mediatailor: {
       name: 'Mediatailor',
       category: 'Management',
       
       sdkClass: 'MediaTailor',
-      apis: ['DescribeChannel', 'DescribeLiveSource', 'DescribeProgram', 'DescribeSourceLocation', 'DescribeVodSource']
+      apis: ['listChannels', 'listPlaybackConfigurations', 'listSourceLocations']
     },
     medicalimaging: {
       name: 'Medicalimaging',
       category: 'ML',
       
       sdkClass: 'MedicalImaging',
-      apis: ['ListDICOMImportJobs', 'ListDatastores', 'ListImageSetVersions']
+      apis: ['listDatastores']
     },
     memorydb: {
       name: 'Memorydb',
       category: 'Database',
       
       sdkClass: 'MemoryDB',
-      apis: ['DescribeACLs', 'DescribeClusters', 'DescribeEngineVersions', 'DescribeEvents', 'DescribeParameterGroups']
+      apis: ['describeACLs', 'describeClusters', 'describeEngineVersions', 'describeEvents', 'describeParameterGroups']
     },
     mgn: {
       name: 'Mgn',
       category: 'Management',
       
       sdkClass: 'Mgn',
-      apis: ['DescribeJobLogItems', 'DescribeJobs', 'DescribeLaunchConfigurationTemplates', 'DescribeReplicationConfigurationTemplates', 'DescribeSourceServers']
+      apis: ['describeJobs', 'describeLaunchConfigurationTemplates', 'describeReplicationConfigurationTemplates', 'describeSourceServers', 'describeVcenterClients']
     },
     migrationhub: {
       name: 'Migrationhub',
       category: 'Management',
       
       sdkClass: 'MigrationHub',
-      apis: ['DescribeApplicationState', 'DescribeMigrationTask', 'ListApplicationStates', 'ListCreatedArtifacts', 'ListDiscoveredResources']
+      apis: ['listApplicationStates', 'listMigrationTasks', 'listProgressUpdateStreams']
     },
     migrationhubconfig: {
       name: 'Migrationhubconfig',
       category: 'Management',
       
       sdkClass: 'MigrationHubConfig',
-      apis: ['DescribeHomeRegionControls']
+      apis: ['describeHomeRegionControls']
     },
     migrationhubrefactorspaces: {
       name: 'Migrationhubrefactorspaces',
       category: 'Analytics',
       
       sdkClass: 'MigrationHubRefactorSpaces',
-      apis: ['ListApplications', 'ListEnvironmentVpcs', 'ListEnvironments', 'ListRoutes', 'ListServices']
+      apis: ['listEnvironments']
     },
     migrationhubstrategy: {
       name: 'Migrationhubstrategy',
       category: 'Management',
       
       sdkClass: 'MigrationHubStrategy',
-      apis: ['ListAnalyzableServers', 'ListApplicationComponents', 'ListCollectors', 'ListImportFileTask', 'ListServers']
+      apis: ['listAnalyzableServers', 'listApplicationComponents', 'listCollectors', 'listImportFileTask', 'listServers']
     },
     mturk: {
       name: 'Mturk',
       category: 'Management',
       
       sdkClass: 'MTurk',
-      apis: ['ListAssignmentsForHIT', 'ListBonusPayments', 'ListHITs', 'ListHITsForQualificationType', 'ListQualificationRequests']
+      apis: ['listBonusPayments', 'listHITs', 'listQualificationRequests', 'listReviewableHITs', 'listWorkerBlocks']
     },
     networkfirewall: {
       name: 'Networkfirewall',
       category: 'Networking',
       
       sdkClass: 'NetworkFirewall',
-      apis: ['DescribeFirewall', 'DescribeFirewallPolicy', 'DescribeLoggingConfiguration', 'DescribeResourcePolicy', 'DescribeRuleGroup']
+      apis: ['describeFirewall', 'describeFirewallPolicy', 'describeLoggingConfiguration', 'describeRuleGroup', 'describeRuleGroupMetadata']
     },
     networkmonitor: {
       name: 'Networkmonitor',
       category: 'Management',
       
       sdkClass: 'NetworkMonitor',
-      apis: ['ListMonitors']
+      apis: ['listMonitors']
     },
     nimble: {
       name: 'Nimble',
       category: 'Compute',
       
       sdkClass: 'Nimble',
-      apis: ['ListEulaAcceptances', 'ListEulas', 'ListLaunchProfileMembers', 'ListLaunchProfiles', 'ListStreamingImages']
+      apis: ['listEulas', 'listStudios']
     },
     oam: {
       name: 'Oam',
       category: 'Monitoring',
       
       sdkClass: 'OAM',
-      apis: ['ListAttachedLinks', 'ListLinks', 'ListSinks']
+      apis: ['listLinks', 'listSinks']
     },
     omics: {
       name: 'Omics',
       category: 'ML',
       
       sdkClass: 'Omics',
-      apis: ['ListAnnotationImportJobs', 'ListAnnotationStoreVersions', 'ListAnnotationStores', 'ListMultipartReadSetUploads', 'ListReadSetActivationJobs']
+      apis: ['listAnnotationImportJobs', 'listAnnotationStores', 'listReferenceStores', 'listRunGroups', 'listRuns']
     },
     opensearch: {
       name: 'Opensearch',
       category: 'Analytics',
       
       sdkClass: 'OpenSearch',
-      apis: ['DescribeDomain', 'DescribeDomainAutoTunes', 'DescribeDomainChangeProgress', 'DescribeDomainConfig', 'DescribeDomainHealth']
+      apis: ['describeInboundConnections', 'describeOutboundConnections', 'describePackages', 'describeReservedInstanceOfferings', 'describeReservedInstances']
     },
     opensearchserverless: {
       name: 'Opensearchserverless',
       category: 'Analytics',
       
       sdkClass: 'OpenSearchServerless',
-      apis: ['ListAccessPolicies', 'ListCollections', 'ListLifecyclePolicies', 'ListSecurityConfigs', 'ListSecurityPolicies']
+      apis: ['listCollections', 'listVpcEndpoints']
     },
     opsworkscm: {
       name: 'Opsworkscm',
       category: 'Management',
       
       sdkClass: 'OpsWorksCM',
-      apis: ['DescribeAccountAttributes', 'DescribeBackups', 'DescribeEvents', 'DescribeNodeAssociationStatus', 'DescribeServers']
+      apis: ['describeAccountAttributes', 'describeBackups', 'describeServers']
     },
     osis: {
       name: 'Osis',
       category: 'Management',
       
       sdkClass: 'OSIS',
-      apis: ['ListPipelineBlueprints', 'ListPipelines']
+      apis: ['listPipelineBlueprints', 'listPipelines']
     },
     outposts: {
       name: 'Outposts',
       category: 'Compute',
       
       sdkClass: 'Outposts',
-      apis: ['ListAssets', 'ListCapacityTasks', 'ListCatalogItems', 'ListOrders', 'ListOutposts']
+      apis: ['listCapacityTasks', 'listCatalogItems', 'listOrders', 'listOutposts', 'listSites']
     },
     panorama: {
       name: 'Panorama',
       category: 'Networking',
       
       sdkClass: 'Panorama',
-      apis: ['DescribeApplicationInstance', 'DescribeApplicationInstanceDetails', 'DescribeDevice', 'DescribeDeviceJob', 'DescribeNode']
+      apis: ['listApplicationInstances', 'listDevices', 'listDevicesJobs', 'listNodeFromTemplateJobs', 'listNodes']
     },
     paymentcryptography: {
       name: 'Paymentcryptography',
       category: 'Management',
       
       sdkClass: 'PaymentCryptography',
-      apis: ['ListAliases', 'ListKeys']
+      apis: ['listAliases', 'listKeys']
     },
     pcaconnectorad: {
       name: 'Pcaconnectorad',
       category: 'Messaging',
       
       sdkClass: 'PcaConnectorAd',
-      apis: ['ListConnectors', 'ListDirectoryRegistrations', 'ListServicePrincipalNames', 'ListTemplateGroupAccessControlEntries', 'ListTemplates']
+      apis: ['listConnectors', 'listDirectoryRegistrations']
     },
     pcaconnectorscep: {
       name: 'Pcaconnectorscep',
       category: 'Messaging',
       
       sdkClass: 'PcaConnectorScep',
-      apis: ['ListChallengeMetadata', 'ListConnectors']
+      apis: ['listConnectors']
     },
     pcs: {
       name: 'Pcs',
       category: 'Compute',
       
       sdkClass: 'PCS',
-      apis: ['ListClusters', 'ListComputeNodeGroups', 'ListQueues']
+      apis: ['listClusters']
     },
     personalize: {
       name: 'Personalize',
       category: 'ML',
       
       sdkClass: 'Personalize',
-      apis: ['DescribeAlgorithm', 'DescribeBatchInferenceJob', 'DescribeBatchSegmentJob', 'DescribeCampaign', 'DescribeDataDeletionJob']
-    },
-    pi: {
-      name: 'Pi',
-      category: 'Management',
-      
-      sdkClass: 'PI',
-      apis: ['DescribeDimensionKeys', 'ListAvailableResourceDimensions', 'ListAvailableResourceMetrics', 'ListPerformanceAnalysisReports']
+      apis: ['listBatchInferenceJobs', 'listBatchSegmentJobs', 'listCampaigns', 'listDataDeletionJobs', 'listDatasetExportJobs']
     },
     pinpointemail: {
       name: 'Pinpointemail',
       category: 'Messaging',
       
       sdkClass: 'PinpointEmail',
-      apis: ['ListConfigurationSets', 'ListDedicatedIpPools', 'ListDeliverabilityTestReports', 'ListDomainDeliverabilityCampaigns', 'ListEmailIdentities']
+      apis: ['listConfigurationSets', 'listDedicatedIpPools', 'listDeliverabilityTestReports', 'listEmailIdentities']
     },
     pinpointsmsvoice: {
       name: 'Pinpointsmsvoice',
       category: 'Messaging',
       
       sdkClass: 'PinpointSMSVoice',
-      apis: ['ListConfigurationSets']
+      apis: ['listConfigurationSets']
     },
     pinpointsmsvoicev2: {
       name: 'Pinpointsmsvoicev2',
       category: 'Messaging',
       
       sdkClass: 'PinpointSMSVoiceV2',
-      apis: ['DescribeAccountAttributes', 'DescribeAccountLimits', 'DescribeConfigurationSets', 'DescribeKeywords', 'DescribeOptOutLists']
+      apis: ['describeAccountAttributes', 'describeAccountLimits', 'describeConfigurationSets', 'describeOptOutLists', 'describePhoneNumbers']
     },
     pipes: {
       name: 'Pipes',
       category: 'Analytics',
       
       sdkClass: 'Pipes',
-      apis: ['DescribePipe', 'ListPipes']
+      apis: ['listPipes']
     },
     pricing: {
       name: 'Pricing',
       category: 'Management',
       
       sdkClass: 'Pricing',
-      apis: ['DescribeServices', 'ListPriceLists']
+      apis: ['describeServices']
     },
     privatenetworks: {
       name: 'Privatenetworks',
       category: 'Networking',
       
       sdkClass: 'PrivateNetworks',
-      apis: ['ListDeviceIdentifiers', 'ListNetworkResources', 'ListNetworkSites', 'ListNetworks', 'ListOrders']
+      apis: ['listNetworks']
     },
     proton: {
       name: 'Proton',
       category: 'Developer',
       
       sdkClass: 'Proton',
-      apis: ['ListComponentOutputs', 'ListComponentProvisionedResources', 'ListComponents', 'ListDeployments', 'ListEnvironmentAccountConnections']
-    },
-    qapps: {
-      name: 'Qapps',
-      category: 'Management',
-      
-      sdkClass: 'QApps',
-      apis: ['ListLibraryItems', 'ListQApps']
+      apis: ['listComponents', 'listDeployments', 'listEnvironmentTemplates', 'listEnvironments', 'listRepositories']
     },
     qconnect: {
       name: 'Qconnect',
       category: 'Messaging',
       
       sdkClass: 'QConnect',
-      apis: ['ListAssistantAssociations', 'ListAssistants', 'ListContentAssociations', 'ListContents', 'ListImportJobs']
-    },
-    quicksight: {
-      name: 'Quicksight',
-      category: 'Management',
-      
-      sdkClass: 'QuickSight',
-      apis: ['DescribeAccountCustomization', 'DescribeAccountSettings', 'DescribeAccountSubscription', 'DescribeAnalysis', 'DescribeAnalysisDefinition']
+      apis: ['listAssistants', 'listKnowledgeBases']
     },
     ram: {
       name: 'Ram',
       category: 'Networking',
       
       sdkClass: 'RAM',
-      apis: ['ListPendingInvitationResources', 'ListPermissionAssociations', 'ListPermissionVersions', 'ListPermissions', 'ListPrincipals']
-    },
-    rbin: {
-      name: 'Rbin',
-      category: 'Management',
-      
-      sdkClass: 'Rbin',
-      apis: ['ListRules']
+      apis: ['listPermissionAssociations', 'listPermissions', 'listReplacePermissionAssociationsWork', 'listResourceTypes']
     },
     redshiftdata: {
       name: 'Redshiftdata',
       category: 'Database',
       
       sdkClass: 'RedshiftData',
-      apis: ['DescribeStatement', 'DescribeTable', 'ListDatabases', 'ListSchemas', 'ListStatements']
+      apis: ['listStatements']
     },
     redshiftserverless: {
       name: 'Redshiftserverless',
       category: 'Database',
       
       sdkClass: 'RedshiftServerless',
-      apis: ['ListCustomDomainAssociations', 'ListEndpointAccess', 'ListNamespaces', 'ListRecoveryPoints', 'ListScheduledActions']
+      apis: ['listCustomDomainAssociations', 'listEndpointAccess', 'listNamespaces', 'listRecoveryPoints', 'listScheduledActions']
     },
     repostspace: {
       name: 'Repostspace',
       category: 'Management',
       
       sdkClass: 'Repostspace',
-      apis: ['ListSpaces']
+      apis: ['listSpaces']
     },
     resiliencehub: {
       name: 'Resiliencehub',
       category: 'Analytics',
       
       sdkClass: 'Resiliencehub',
-      apis: ['DescribeApp', 'DescribeAppAssessment', 'DescribeAppVersion', 'DescribeAppVersionAppComponent', 'DescribeAppVersionResource']
+      apis: ['listAppAssessments', 'listApps', 'listRecommendationTemplates', 'listResiliencyPolicies', 'listResourceGroupingRecommendations']
     },
     resourceexplorer2: {
       name: 'Resourceexplorer2',
       category: 'Analytics',
       
       sdkClass: 'ResourceExplorer2',
-      apis: ['ListIndexes', 'ListIndexesForMembers', 'ListSupportedResourceTypes', 'ListViews']
+      apis: ['listIndexes', 'listSupportedResourceTypes', 'listViews']
     },
     resourcegroupstaggingapi: {
       name: 'Resourcegroupstaggingapi',
       category: 'Analytics',
       
       sdkClass: 'ResourceGroupsTaggingAPI',
-      apis: ['DescribeReportCreation']
+      apis: ['describeReportCreation']
     },
     rolesanywhere: {
       name: 'Rolesanywhere',
       category: 'Security',
       
       sdkClass: 'RolesAnywhere',
-      apis: ['ListCrls', 'ListProfiles', 'ListSubjects', 'ListTrustAnchors']
+      apis: ['listCrls', 'listProfiles', 'listSubjects', 'listTrustAnchors']
     },
     route53profiles: {
       name: 'Route 53Profiles',
       category: 'Analytics',
       
       sdkClass: 'Route53Profiles',
-      apis: ['ListProfileAssociations', 'ListProfileResourceAssociations', 'ListProfiles']
+      apis: ['listProfileAssociations', 'listProfiles']
     },
     route53recoverycontrolconfig: {
       name: 'Route 53 Recoverycontrolconfig',
       category: 'Networking',
       
       sdkClass: 'Route53RecoveryControlConfig',
-      apis: ['DescribeCluster', 'DescribeControlPanel', 'DescribeRoutingControl', 'DescribeSafetyRule', 'ListAssociatedRoute53HealthChecks']
+      apis: ['listClusters', 'listControlPanels']
     },
     rum: {
       name: 'Rum',
       category: 'Monitoring',
       
       sdkClass: 'RUM',
-      apis: ['ListAppMonitors', 'ListRumMetricsDestinations']
-    },
-    s3control: {
-      name: 'S3Control',
-      category: 'Management',
-      
-      sdkClass: 'S3Control',
-      apis: ['DescribeJob', 'DescribeMultiRegionAccessPointOperation', 'ListAccessGrants', 'ListAccessGrantsInstances', 'ListAccessGrantsLocations']
+      apis: ['listAppMonitors']
     },
     s3outposts: {
       name: 'S3Outposts',
       category: 'Management',
       
       sdkClass: 'S3Outposts',
-      apis: ['ListEndpoints', 'ListOutpostsWithS3', 'ListSharedEndpoints']
-    },
-    sagemakeredge: {
-      name: 'Sagemakeredge',
-      category: 'ML',
-      
-      sdkClass: 'SagemakerEdge',
-      apis: ['GetDeployments']
+      apis: ['listEndpoints', 'listOutpostsWithS3']
     },
     savingsplans: {
       name: 'Savingsplans',
       category: 'Management',
       
       sdkClass: 'SavingsPlans',
-      apis: ['DescribeSavingsPlanRates', 'DescribeSavingsPlans', 'DescribeSavingsPlansOfferingRates', 'DescribeSavingsPlansOfferings']
+      apis: ['describeSavingsPlans', 'describeSavingsPlansOfferingRates', 'describeSavingsPlansOfferings']
     },
     scheduler: {
       name: 'Scheduler',
       category: 'Management',
       
       sdkClass: 'Scheduler',
-      apis: ['ListScheduleGroups', 'ListSchedules']
+      apis: ['listScheduleGroups', 'listSchedules']
     },
     schemas: {
       name: 'Schemas',
       category: 'Management',
       
       sdkClass: 'Schemas',
-      apis: ['DescribeCodeBinding', 'DescribeDiscoverer', 'DescribeRegistry', 'DescribeSchema', 'ListDiscoverers']
+      apis: ['listDiscoverers', 'listRegistries']
     },
     securitylake: {
       name: 'Securitylake',
       category: 'Management',
       
       sdkClass: 'SecurityLake',
-      apis: ['ListDataLakeExceptions', 'ListDataLakes', 'ListLogSources', 'ListSubscribers']
+      apis: ['listDataLakeExceptions', 'listDataLakes', 'listLogSources', 'listSubscribers']
     },
     servicecatalogappregistry: {
       name: 'Servicecatalogappregistry',
       category: 'Management',
       
       sdkClass: 'ServiceCatalogAppRegistry',
-      apis: ['ListApplications', 'ListAssociatedAttributeGroups', 'ListAssociatedResources', 'ListAttributeGroups', 'ListAttributeGroupsForApplication']
+      apis: ['listApplications', 'listAttributeGroups']
     },
     servicequotas: {
       name: 'Servicequotas',
       category: 'Management',
       
       sdkClass: 'ServiceQuotas',
-      apis: ['ListAWSDefaultServiceQuotas', 'ListRequestedServiceQuotaChangeHistory', 'ListRequestedServiceQuotaChangeHistoryByQuota', 'ListServiceQuotaIncreaseRequestsInTemplate', 'ListServiceQuotas']
+      apis: ['listRequestedServiceQuotaChangeHistory', 'listServiceQuotaIncreaseRequestsInTemplate', 'listServices']
     },
     sesv2: {
       name: 'Sesv2',
       category: 'Analytics',
       
       sdkClass: 'SESV2',
-      apis: ['ListConfigurationSets', 'ListContactLists', 'ListContacts', 'ListCustomVerificationEmailTemplates', 'ListDedicatedIpPools']
+      apis: ['listConfigurationSets', 'listContactLists', 'listCustomVerificationEmailTemplates', 'listDedicatedIpPools', 'listDeliverabilityTestReports']
     },
     signer: {
       name: 'Signer',
       category: 'Security',
       
       sdkClass: 'Signer',
-      apis: ['DescribeSigningJob', 'ListProfilePermissions', 'ListSigningJobs', 'ListSigningPlatforms', 'ListSigningProfiles']
+      apis: ['listSigningJobs', 'listSigningPlatforms', 'listSigningProfiles']
     },
     simspaceweaver: {
       name: 'Simspaceweaver',
       category: 'Compute',
       
       sdkClass: 'SimSpaceWeaver',
-      apis: ['DescribeApp', 'DescribeSimulation', 'ListApps', 'ListSimulations']
+      apis: ['listSimulations']
     },
     snowdevicemanagement: {
       name: 'Snowdevicemanagement',
       category: 'Management',
       
       sdkClass: 'SnowDeviceManagement',
-      apis: ['DescribeDevice', 'DescribeDeviceEc2Instances', 'DescribeExecution', 'DescribeTask', 'ListDeviceResources']
+      apis: ['listDevices', 'listTasks']
     },
     ssmcontacts: {
       name: 'Ssmcontacts',
       category: 'Management',
       
       sdkClass: 'SSMContacts',
-      apis: ['DescribeEngagement', 'DescribePage', 'ListContactChannels', 'ListContacts', 'ListEngagements']
+      apis: ['listContacts', 'listEngagements', 'listRotations']
     },
     ssmincidents: {
       name: 'Ssmincidents',
       category: 'Management',
       
       sdkClass: 'SSMIncidents',
-      apis: ['ListIncidentFindings', 'ListIncidentRecords', 'ListRelatedItems', 'ListReplicationSets', 'ListResponsePlans']
+      apis: ['listIncidentRecords', 'listReplicationSets', 'listResponsePlans']
     },
     ssmquicksetup: {
       name: 'Ssmquicksetup',
       category: 'Messaging',
       
       sdkClass: 'SSMQuickSetup',
-      apis: ['ListConfigurationManagers', 'ListQuickSetupTypes']
+      apis: ['listConfigurationManagers', 'listQuickSetupTypes']
     },
     ssmsap: {
       name: 'Ssmsap',
       category: 'Management',
       
       sdkClass: 'SsmSap',
-      apis: ['ListApplications', 'ListComponents', 'ListDatabases', 'ListOperationEvents', 'ListOperations']
+      apis: ['listApplications', 'listComponents', 'listDatabases']
     },
     sso: {
       name: 'Sso',
       category: 'Management',
       
       sdkClass: 'SSO',
-      apis: ['DescribeAccountAssignmentCreationStatus', 'DescribeAccountAssignmentDeletionStatus', 'DescribeApplication', 'DescribeApplicationAssignment', 'DescribeApplicationProvider']
+      apis: ['listApplicationProviders', 'listInstances']
     },
     ssoadmin: {
       name: 'Ssoadmin',
       category: 'Management',
       
       sdkClass: 'SSOAdmin',
-      apis: ['DescribeAccountAssignmentCreationStatus', 'DescribeAccountAssignmentDeletionStatus', 'DescribeApplication', 'DescribeApplicationAssignment', 'DescribeApplicationProvider']
+      apis: ['listApplicationProviders', 'listInstances']
     },
     sts: {
       name: 'Sts',
       category: 'Management',
       
       sdkClass: 'STS',
-      apis: ['GetAccessKeyInfo']
-    },
-    supplychain: {
-      name: 'Supplychain',
-      category: 'Management',
-      
-      sdkClass: 'SupplyChain',
-      apis: ['GetBillOfMaterialsImportJob']
+      apis: ['getCallerIdentity']
     },
     support: {
       name: 'Support',
       category: 'Management',
       
       sdkClass: 'Support',
-      apis: ['DescribeAttachment', 'DescribeCases', 'DescribeCommunications', 'DescribeCreateCaseOptions', 'DescribeServices']
+      apis: ['describeCases', 'describeServices', 'describeSeverityLevels']
     },
     supportapp: {
       name: 'Supportapp',
       category: 'Management',
       
       sdkClass: 'SupportApp',
-      apis: ['ListSlackChannelConfigurations', 'ListSlackWorkspaceConfigurations']
+      apis: ['listSlackChannelConfigurations', 'listSlackWorkspaceConfigurations']
     },
     synthetics: {
       name: 'Synthetics',
       category: 'Monitoring',
       
       sdkClass: 'Synthetics',
-      apis: ['DescribeCanaries', 'DescribeCanariesLastRun', 'DescribeRuntimeVersions', 'ListAssociatedGroups', 'ListGroupResources']
+      apis: ['describeCanaries', 'describeCanariesLastRun', 'describeRuntimeVersions', 'listGroups']
     },
     taxsettings: {
       name: 'Taxsettings',
       category: 'Management',
       
       sdkClass: 'TaxSettings',
-      apis: ['ListTaxRegistrations']
+      apis: ['listTaxRegistrations']
     },
     textract: {
       name: 'Textract',
       category: 'ML',
       
       sdkClass: 'Textract',
-      apis: ['ListAdapterVersions', 'ListAdapters']
+      apis: ['listAdapterVersions', 'listAdapters']
     },
     timestreaminfluxdb: {
       name: 'Timestreaminfluxdb',
       category: 'Database',
       
       sdkClass: 'TimestreamInfluxDB',
-      apis: ['ListDbInstances', 'ListDbParameterGroups']
+      apis: ['listDbInstances', 'listDbParameterGroups']
     },
     timestreamquery: {
       name: 'Timestreamquery',
       category: 'Database',
       
       sdkClass: 'TimestreamQuery',
-      apis: ['DescribeAccountSettings', 'DescribeEndpoints', 'DescribeScheduledQuery', 'ListScheduledQueries']
+      apis: ['describeAccountSettings', 'describeEndpoints', 'listScheduledQueries']
     },
     timestreamwrite: {
       name: 'Timestreamwrite',
       category: 'Database',
       
       sdkClass: 'TimestreamWrite',
-      apis: ['DescribeBatchLoadTask', 'DescribeDatabase', 'DescribeEndpoints', 'DescribeTable', 'ListBatchLoadTasks']
+      apis: ['describeEndpoints', 'listBatchLoadTasks', 'listDatabases', 'listTables']
     },
     tnb: {
       name: 'Tnb',
       category: 'Management',
       
       sdkClass: 'Tnb',
-      apis: ['ListSolFunctionInstances', 'ListSolFunctionPackages', 'ListSolNetworkInstances', 'ListSolNetworkOperations', 'ListSolNetworkPackages']
+      apis: ['listSolFunctionInstances', 'listSolFunctionPackages', 'listSolNetworkInstances', 'listSolNetworkOperations', 'listSolNetworkPackages']
     },
     translate: {
       name: 'Translate',
       category: 'ML',
       
       sdkClass: 'Translate',
-      apis: ['DescribeTextTranslationJob', 'ListLanguages', 'ListParallelData', 'ListTerminologies', 'ListTextTranslationJobs']
+      apis: ['listLanguages', 'listParallelData', 'listTerminologies', 'listTextTranslationJobs']
     },
     trustedadvisor: {
       name: 'Trustedadvisor',
       category: 'Management',
       
       sdkClass: 'TrustedAdvisor',
-      apis: ['ListChecks', 'ListOrganizationRecommendationAccounts', 'ListOrganizationRecommendationResources', 'ListOrganizationRecommendations', 'ListRecommendationResources']
+      apis: ['listChecks', 'listOrganizationRecommendations', 'listRecommendations']
     },
     verifiedpermissions: {
       name: 'Verifiedpermissions',
       category: 'Security',
       
       sdkClass: 'VerifiedPermissions',
-      apis: ['ListIdentitySources', 'ListPolicies', 'ListPolicyStores', 'ListPolicyTemplates']
+      apis: ['listPolicyStores']
     },
     vpclattice: {
       name: 'Vpclattice',
       category: 'Networking',
       
       sdkClass: 'VPCLattice',
-      apis: ['ListAccessLogSubscriptions', 'ListListeners', 'ListRules', 'ListServiceNetworkServiceAssociations', 'ListServiceNetworkVpcAssociations']
+      apis: ['listServiceNetworkServiceAssociations', 'listServiceNetworkVpcAssociations', 'listServiceNetworks', 'listServices', 'listTargetGroups']
     },
     wafregional: {
       name: 'Wafregional',
       category: 'Security',
       
       sdkClass: 'WAFRegional',
-      apis: ['ListActivatedRulesInRuleGroup', 'ListByteMatchSets', 'ListGeoMatchSets', 'ListIPSets', 'ListLoggingConfigurations']
+      apis: ['listActivatedRulesInRuleGroup', 'listByteMatchSets', 'listGeoMatchSets', 'listIPSets', 'listLoggingConfigurations']
     },
     wafv2: {
       name: 'Wafv2',
       category: 'Security',
       
       sdkClass: 'WAFV2',
-      apis: ['DescribeAllManagedProducts', 'DescribeManagedProductsByVendor', 'DescribeManagedRuleGroup', 'ListAPIKeys', 'ListAvailableManagedRuleGroupVersions']
+      apis: ['getRuleGroup']
     },
     wellarchitected: {
       name: 'Wellarchitected',
       category: 'Management',
       
       sdkClass: 'WellArchitected',
-      apis: ['ListAnswers', 'ListCheckDetails', 'ListCheckSummaries', 'ListLensReviewImprovements', 'ListLensReviews']
+      apis: ['listLenses', 'listNotifications', 'listProfileNotifications', 'listProfiles', 'listReviewTemplates']
     },
     wisdom: {
       name: 'Wisdom',
       category: 'Management',
       
       sdkClass: 'Wisdom',
-      apis: ['ListAssistantAssociations', 'ListAssistants', 'ListContentAssociations', 'ListContents', 'ListImportJobs']
+      apis: ['listAssistants', 'listKnowledgeBases']
     },
     workdocs: {
       name: 'Workdocs',
       category: 'Management',
       
       sdkClass: 'WorkDocs',
-      apis: ['DescribeActivities', 'DescribeComments', 'DescribeDocumentVersions', 'DescribeFolderContents', 'DescribeGroups']
+      apis: ['describeActivities', 'describeUsers']
     },
     workmail: {
       name: 'Workmail',
       category: 'Management',
       
       sdkClass: 'WorkMail',
-      apis: ['DescribeEmailMonitoringConfiguration', 'DescribeEntity', 'DescribeGroup', 'DescribeInboundDmarcSettings', 'DescribeMailboxExportJob']
+      apis: ['listOrganizations']
     },
     workspacesthinclient: {
       name: 'Workspacesthinclient',
       category: 'Analytics',
       
       sdkClass: 'WorkSpacesThinClient',
-      apis: ['ListDevices', 'ListEnvironments', 'ListSoftwareSets']
+      apis: ['listDevices', 'listEnvironments', 'listSoftwareSets']
     },
     workspacesweb: {
       name: 'Workspacesweb',
       category: 'Analytics',
       
       sdkClass: 'WorkSpacesWeb',
-      apis: ['ListBrowserSettings', 'ListIdentityProviders', 'ListIpAccessSettings', 'ListNetworkSettings', 'ListPortals']
+      apis: ['listBrowserSettings', 'listIpAccessSettings', 'listNetworkSettings', 'listPortals', 'listTrustStores']
     },
   };
   if (typeof window.AWS_SERVICES === "object" && window.AWS_SERVICES !== null) {

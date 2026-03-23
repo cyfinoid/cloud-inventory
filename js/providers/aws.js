@@ -198,6 +198,9 @@
     if (msg.indexOf('Unknown AWS SDK client') >= 0) {
       return true;
     }
+    if (msg === 'Network Failure') {
+      return true;
+    }
     return false;
   };
 
