@@ -29,7 +29,7 @@ Visit **http://127.0.0.1:8080/**.
 | `css/style.css` | Layout, theme. |
 | `js/core/utils.js` | UI helpers, CSV/export helpers. |
 | `js/core/storage.js` | Scan persistence. |
-| `js/core/services.js` | `AWS_SERVICES` base catalog, `AWS_CORS_BLOCKED_SERVICES`, `AWS_QUICK_SCAN_KEYS`, `AWS_SCAN_CONFIG`, timeouts. |
+| `js/core/services.js` | `AWS_SERVICES` base catalog, `AWS_CORS_BLOCKED_SERVICES`, `AWS_EXCLUDED_SERVICES`, `AWS_QUICK_SCAN_KEYS`, `AWS_SCAN_CONFIG` (concurrency + `retryFailedRegionsWhenPartialSuccess`), timeouts. |
 | `js/core/services-extended.js` | **Generated** — extra `AWS_SERVICES` entries (do not edit by hand). |
 | `js/providers/aws.js` | `AWSScanner`. |
 | `js/providers/azure.js`, `gcp.js` | ARM / GCP fetch scanners. |

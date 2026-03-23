@@ -10,7 +10,12 @@
     /** Max services scanning at the same time. Higher = faster but more throttling risk. */
     concurrentServices: 15,
     /** Max regions scanned in parallel per service. */
-    concurrentRegions: 18
+    concurrentRegions: 18,
+    /**
+     * If at least one region succeeds with no API errors but others fail, retry each failing region once.
+     * Skipped when every region fails (no evidence the service works in-browser).
+     */
+    retryFailedRegionsWhenPartialSuccess: true
   };
 
   /**

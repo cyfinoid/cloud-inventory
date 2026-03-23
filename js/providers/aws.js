@@ -644,8 +644,41 @@
     var c = window.AWS_SCAN_CONFIG || {};
     return {
       concurrentServices: typeof c.concurrentServices === 'number' ? c.concurrentServices : 6,
-      concurrentRegions: typeof c.concurrentRegions === 'number' ? c.concurrentRegions : 10
+      concurrentRegions: typeof c.concurrentRegions === 'number' ? c.concurrentRegions : 10,
+      retryFailedRegionsWhenPartialSuccess:
+        c.retryFailedRegionsWhenPartialSuccess !== false
     };
+  };
+
+  /** Region scan had no thrown error and no per-API errors. */
+  AWSScanner.prototype.regionScanFullySucceeded = function (val) {
+    if (!val || val.error) {
+      return false;
+    }
+    return !val.errors || val.errors.length === 0;
+  };
+
+  /** Recompute totalResources and errors[] from serviceResult.regions (after partial retries). */
+  AWSScanner.prototype.rebuildServiceResultAggregates = function (serviceResult, regionKeys) {
+    serviceResult.totalResources = 0;
+    serviceResult.errors = [];
+    for (var i = 0; i < regionKeys.length; i++) {
+      var reg = regionKeys[i];
+      var val = serviceResult.regions[reg];
+      if (!val) {
+        continue;
+      }
+      if (typeof val.totalResources === 'number') {
+        serviceResult.totalResources += val.totalResources;
+      }
+      if (val.error) {
+        serviceResult.errors.push(reg + ': ' + val.error);
+      } else if (val.errors && val.errors.length) {
+        for (var e = 0; e < val.errors.length; e++) {
+          serviceResult.errors.push(reg + ': ' + val.errors[e]);
+        }
+      }
+    }
   };
 
   AWSScanner.prototype.scanService = async function (serviceKey, def) {
@@ -721,6 +754,38 @@
       rWorkers.push(runRegion());
     }
     await Promise.all(rWorkers);
+
+    var scanCfg = this.getScanConfig();
+    if (scanCfg.retryFailedRegionsWhenPartialSuccess) {
+      var anyFullSuccess = false;
+      var failedRegionList = [];
+      for (var si = 0; si < regions.length; si++) {
+        var rk = regions[si];
+        var rv = serviceResult.regions[rk];
+        if (this.regionScanFullySucceeded(rv)) {
+          anyFullSuccess = true;
+        } else if (rv) {
+          failedRegionList.push(rk);
+        }
+      }
+      if (anyFullSuccess && failedRegionList.length > 0) {
+        for (var fj = 0; fj < failedRegionList.length; fj++) {
+          var fr = failedRegionList[fj];
+          try {
+            var retryVal = await this.scanServiceInRegion(serviceKey, def, fr);
+            serviceResult.regions[fr] = retryVal;
+          } catch (retryErr) {
+            var retryReason =
+              retryErr && retryErr.message ? retryErr.message : String(retryErr);
+            serviceResult.regions[fr] = { error: retryReason };
+          }
+          if (fj < failedRegionList.length - 1) {
+            await sleep(80);
+          }
+        }
+        this.rebuildServiceResultAggregates(serviceResult, regions);
+      }
+    }
 
     this.results[serviceKey] = serviceResult;
   };
