@@ -7,10 +7,10 @@
    * global: true => scan us-east-1 only; region: "x" => that region only.
    */
   window.AWS_SCAN_CONFIG = {
-    /** Max services scanning at the same time. Higher = faster but more throttling risk. */
-    concurrentServices: 15,
+    /** Max services scanning at the same time. Higher = faster but more 429 / throttling risk. */
+    concurrentServices: 8,
     /** Max regions scanned in parallel per service. */
-    concurrentRegions: 18,
+    concurrentRegions: 12,
     /**
      * If at least one region succeeds with no API errors but others fail, retry each failing region once.
      * Skipped when every region fails (no evidence the service works in-browser).
@@ -26,7 +26,8 @@
     baseMs: 5000,
     maxMs: 20000,
     multiplier: 1.4,
-    maxAttemptsPerApi: 2
+    /** Retries for throttling / 429 / transient network (each attempt waits with backoff). */
+    maxAttemptsPerApi: 4
   };
 
   /**

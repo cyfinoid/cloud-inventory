@@ -221,15 +221,49 @@
       code === 'SlowDown' ||
       code === 'ServiceUnavailable' ||
       code === 'InternalServerError' ||
-      code === 'PriorRequestNotComplete'
+      code === 'PriorRequestNotComplete' ||
+      code === 'TooManyRequestsException' ||
+      code === 'TooManyRequests' ||
+      code === 'ProvisionedThroughputExceededException'
     ) {
+      return true;
+    }
+    var status = err.statusCode;
+    if (status === 429 || status === 503) {
       return true;
     }
     var msg = String(err.message || '');
     if (/timed?\s*out/i.test(msg) || /network/i.test(msg)) {
       return true;
     }
+    if (/\b429\b|too many requests|rate exceed|rate limit/i.test(msg)) {
+      return true;
+    }
     return false;
+  };
+
+  /** True when we should use a longer backoff before retrying. */
+  AWSScanner.prototype.isThrottleLikeError = function (err) {
+    if (!err) {
+      return false;
+    }
+    var code = err.code || '';
+    if (
+      code === 'ThrottlingException' ||
+      code === 'Throttling' ||
+      code === 'RequestLimitExceeded' ||
+      code === 'SlowDown' ||
+      code === 'TooManyRequestsException' ||
+      code === 'TooManyRequests' ||
+      code === 'ProvisionedThroughputExceededException'
+    ) {
+      return true;
+    }
+    if (err.statusCode === 429) {
+      return true;
+    }
+    var msg = String(err.message || '');
+    return /\b429\b|too many requests/i.test(msg);
   };
 
   AWSScanner.prototype.easeTimeoutAfterSuccess = function () {
@@ -269,7 +303,11 @@
         }
         if (attempt < this.maxApiAttempts && this.isSlowOrTransientFailure(err)) {
           this.bumpTimeoutForRetry();
-          await sleep(200 * attempt);
+          var backoffMs = 200 * attempt;
+          if (this.isThrottleLikeError(err)) {
+            backoffMs = Math.min(10000, 500 * Math.pow(2, attempt - 1));
+          }
+          await sleep(backoffMs);
           continue;
         }
         this.requestTimeoutMs = this.timeoutBaseMs;
