@@ -769,6 +769,9 @@
     }
 
     var scanEnd = Date.now();
+    var corsBlockedKeys = this.getCorsBlockedServiceKeys();
+    var corsN = corsBlockedKeys.length;
+    var planN = serviceKeys.length;
     this.scanTiming = {
       startTime: scanStart,
       endTime: scanEnd,
@@ -781,9 +784,14 @@
           : String(scanEnd - scanStart) + 'ms',
       scanMode: this.scanMode,
       deepRegion: this.deepRegion || null,
-      servicesScanned: serviceKeys.length,
-      corsBlockedCount: this.getCorsBlockedServiceKeys().length,
-      corsBlockedServices: this.getCorsBlockedServiceKeys()
+      /** All service slots included for this scan mode (quick/full/deep). */
+      servicesInPlan: planN,
+      /** Same as servicesInPlan; kept for older exports. */
+      servicesScanned: planN,
+      /** Services we actually called from the browser (plan minus CORS skips). */
+      servicesApiProbed: planN - corsN,
+      corsBlockedCount: corsN,
+      corsBlockedServices: corsBlockedKeys
     };
 
     return this.getFinalResults();

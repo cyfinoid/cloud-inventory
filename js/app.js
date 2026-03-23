@@ -422,8 +422,33 @@
       addRow('Duration', st.formattedDuration != null ? st.formattedDuration : st.totalDuration);
       addRow('Scan mode', st.scanMode);
       addRow('Deep region', st.deepRegion);
-      addRow('Services scanned', st.servicesScanned);
-      addRow('CORS-blocked (skipped)', st.corsBlockedCount);
+      var planTotal =
+        st.servicesInPlan != null ? st.servicesInPlan : st.servicesScanned;
+      var corsCt =
+        typeof st.corsBlockedCount === 'number' ? st.corsBlockedCount : 0;
+      var probed = st.servicesApiProbed;
+      if (typeof probed !== 'number' && typeof planTotal === 'number') {
+        probed = planTotal - corsCt;
+      }
+      if (typeof planTotal === 'number') {
+        addRow(
+          'Services in this run',
+          planTotal +
+            ' (all slots for this scan mode; includes CORS skips)'
+        );
+      }
+      if (typeof probed === 'number' && probed >= 0) {
+        addRow(
+          'Probed via browser API',
+          probed + ' (AWS calls from this page)'
+        );
+      }
+      if (corsCt > 0) {
+        addRow(
+          'Skipped (CORS)',
+          corsCt + ' (not called — known browser CORS limits)'
+        );
+      }
       if (st.corsBlockedServices && st.corsBlockedServices.length) {
         addRow('CORS service keys', st.corsBlockedServices.join(', '));
       }
@@ -493,55 +518,37 @@
     return '';
   }
 
-  function appendResultsGroupList(container, title, badgeClass, countStr, lines, extraCardClass) {
-    var card = document.createElement('div');
-    card.className =
-      'result-card results-group-card' + (extraCardClass ? ' ' + extraCardClass : '');
-    var header = document.createElement('button');
-    header.type = 'button';
-    header.className = 'result-card-header';
-    header.setAttribute('aria-expanded', 'false');
-    header.innerHTML =
-      '<span class="result-card-title">' +
-      window.Utils.sanitizeHTML(title) +
-      '</span>' +
-      '<span class="' +
-      badgeClass +
-      '">' +
-      window.Utils.sanitizeHTML(countStr) +
-      '</span>';
-    var body = document.createElement('div');
-    body.className = 'result-card-body hidden';
-    if (!lines || !lines.length) {
-      var empty = document.createElement('p');
-      empty.className = 'result-empty';
-      empty.textContent = 'None.';
-      body.appendChild(empty);
-    } else {
-      var ul = document.createElement('ul');
-      ul.className = 'results-group-list';
-      for (var i = 0; i < lines.length; i++) {
-        var li = document.createElement('li');
-        var strong = document.createElement('strong');
-        strong.textContent = lines[i].primary;
-        li.appendChild(strong);
-        if (lines[i].secondary) {
-          var sub = document.createElement('div');
-          sub.className = 'results-group-list-detail';
-          sub.textContent = lines[i].secondary;
-          li.appendChild(sub);
-        }
-        ul.appendChild(li);
-      }
-      body.appendChild(ul);
+  /** Same pattern as "Services with resources": section heading + visible list body. */
+  function appendResultsSectionList(container, titleText, countLabel, lines, bodyExtraClass) {
+    var h2 = document.createElement('h2');
+    h2.className = 'results-section-title';
+    h2.appendChild(document.createTextNode(titleText));
+    if (countLabel) {
+      var cnt = document.createElement('span');
+      cnt.className = 'results-section-count';
+      cnt.textContent = ' · ' + countLabel;
+      h2.appendChild(cnt);
     }
-    header.addEventListener('click', function () {
-      body.classList.toggle('hidden');
-      header.setAttribute('aria-expanded', String(!body.classList.contains('hidden')));
-    });
-    card.appendChild(header);
-    card.appendChild(body);
-    container.appendChild(card);
+    var listWrap = document.createElement('div');
+    listWrap.className = 'results-section-body' + (bodyExtraClass ? ' ' + bodyExtraClass : '');
+    var ul = document.createElement('ul');
+    ul.className = 'results-group-list';
+    for (var i = 0; i < lines.length; i++) {
+      var li = document.createElement('li');
+      var strong = document.createElement('strong');
+      strong.textContent = lines[i].primary;
+      li.appendChild(strong);
+      if (lines[i].secondary) {
+        var sub = document.createElement('div');
+        sub.className = 'results-group-list-detail';
+        sub.textContent = lines[i].secondary;
+        li.appendChild(sub);
+      }
+      ul.appendChild(li);
+    }
+    listWrap.appendChild(ul);
+    container.appendChild(h2);
+    container.appendChild(listWrap);
   }
 
   function CloudInventoryApp() {
@@ -1592,31 +1599,30 @@
     }
 
     if (emptyLines.length) {
-      appendResultsGroupList(
+      appendResultsSectionList(
         this.els.resultsTree,
         'No resources found',
-        'badge badge-ok',
         String(emptyLines.length) + ' services',
-        emptyLines
+        emptyLines,
+        'results-section-body-muted'
       );
     }
     if (errorLines.length) {
-      appendResultsGroupList(
+      appendResultsSectionList(
         this.els.resultsTree,
         'Services with errors',
-        'badge badge-err',
         String(errorLines.length) + ' services',
-        errorLines
+        errorLines,
+        'results-section-body-errors'
       );
     }
     if (corsLines.length) {
-      appendResultsGroupList(
+      appendResultsSectionList(
         this.els.resultsTree,
         'Skipped (browser CORS)',
-        'badge badge-cors',
         String(corsLines.length) + ' services',
         corsLines,
-        'cors-blocked-card'
+        'results-section-body-cors'
       );
     }
   };
