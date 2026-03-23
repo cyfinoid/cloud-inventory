@@ -435,6 +435,115 @@
     return table;
   }
 
+  function hasItemLevelErrors(entry) {
+    if (!entry || !entry.items || !Array.isArray(entry.items)) {
+      return false;
+    }
+    for (var i = 0; i < entry.items.length; i++) {
+      if (entry.items[i] && entry.items[i].error) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function classifyServiceEntry(key, entry) {
+    if (!entry || typeof entry !== 'object') {
+      return 'error';
+    }
+    if (entry.corsBlocked) {
+      return 'cors';
+    }
+    if (entry.error) {
+      return 'error';
+    }
+    var tr =
+      typeof entry.totalResources === 'number'
+        ? entry.totalResources
+        : entry.items && Array.isArray(entry.items)
+          ? entry.items.length
+          : 0;
+    var errLen = entry.errors && entry.errors.length ? entry.errors.length : 0;
+    if (tr > 0) {
+      return 'assets';
+    }
+    if (errLen > 0 || hasItemLevelErrors(entry)) {
+      return 'error';
+    }
+    return 'empty';
+  }
+
+  function extractErrorDetail(entry) {
+    if (!entry) {
+      return '';
+    }
+    if (entry.error) {
+      return String(entry.error);
+    }
+    if (entry.errors && entry.errors.length) {
+      return String(entry.errors[0]);
+    }
+    if (entry.items && Array.isArray(entry.items)) {
+      for (var i = 0; i < entry.items.length; i++) {
+        if (entry.items[i] && entry.items[i].error) {
+          return String(entry.items[i].error);
+        }
+      }
+    }
+    return '';
+  }
+
+  function appendResultsGroupList(container, title, badgeClass, countStr, lines, extraCardClass) {
+    var card = document.createElement('div');
+    card.className =
+      'result-card results-group-card' + (extraCardClass ? ' ' + extraCardClass : '');
+    var header = document.createElement('button');
+    header.type = 'button';
+    header.className = 'result-card-header';
+    header.setAttribute('aria-expanded', 'false');
+    header.innerHTML =
+      '<span class="result-card-title">' +
+      window.Utils.sanitizeHTML(title) +
+      '</span>' +
+      '<span class="' +
+      badgeClass +
+      '">' +
+      window.Utils.sanitizeHTML(countStr) +
+      '</span>';
+    var body = document.createElement('div');
+    body.className = 'result-card-body hidden';
+    if (!lines || !lines.length) {
+      var empty = document.createElement('p');
+      empty.className = 'result-empty';
+      empty.textContent = 'None.';
+      body.appendChild(empty);
+    } else {
+      var ul = document.createElement('ul');
+      ul.className = 'results-group-list';
+      for (var i = 0; i < lines.length; i++) {
+        var li = document.createElement('li');
+        var strong = document.createElement('strong');
+        strong.textContent = lines[i].primary;
+        li.appendChild(strong);
+        if (lines[i].secondary) {
+          var sub = document.createElement('div');
+          sub.className = 'results-group-list-detail';
+          sub.textContent = lines[i].secondary;
+          li.appendChild(sub);
+        }
+        ul.appendChild(li);
+      }
+      body.appendChild(ul);
+    }
+    header.addEventListener('click', function () {
+      body.classList.toggle('hidden');
+      header.setAttribute('aria-expanded', String(!body.classList.contains('hidden')));
+    });
+    card.appendChild(header);
+    card.appendChild(body);
+    container.appendChild(card);
+  }
+
   function CloudInventoryApp() {
     this.scanners = { aws: null, azure: null, gcp: null };
     this.currentProvider = 'aws';
@@ -503,6 +612,7 @@
     this.els.progressRegionPct = document.getElementById('progress-region-percentage');
     this.els.progressRegionBlock = document.getElementById('progress-region-block');
     this.els.scanElapsed = document.getElementById('scan-elapsed');
+    this.els.awsScanMode = document.getElementById('aws-scan-mode');
     this.els.awsDeepRegionRow = document.getElementById('aws-deep-region-row');
     this.els.awsDeepRegion = document.getElementById('aws-deep-region');
     this.els.currentServiceName = document.getElementById('current-service-name');
@@ -708,9 +818,8 @@
         self.runAwsTestConnection();
       });
     }
-    var awsModeRadios = document.querySelectorAll('input[name="aws-scan-mode"]');
-    for (var ri = 0; ri < awsModeRadios.length; ri++) {
-      awsModeRadios[ri].addEventListener('change', function () {
+    if (this.els.awsScanMode) {
+      this.els.awsScanMode.addEventListener('change', function () {
         self.syncAwsDeepRegionRow();
       });
     }
@@ -834,14 +943,14 @@
     if (!row) {
       return;
     }
-    var checked = document.querySelector('input[name="aws-scan-mode"]:checked');
-    var mode = checked ? checked.value : 'full';
+    var sel = this.els.awsScanMode;
+    var mode = sel && sel.value ? sel.value : 'full';
     row.classList.toggle('hidden', mode !== 'deep');
   };
 
   CloudInventoryApp.prototype.getAwsScanOptions = function () {
-    var m = document.querySelector('input[name="aws-scan-mode"]:checked');
-    var mode = m ? m.value : 'full';
+    var sel = this.els.awsScanMode;
+    var mode = sel && sel.value ? sel.value : 'full';
     var sel = this.els.awsDeepRegion;
     var deepRegion = sel && sel.value ? String(sel.value).trim() : '';
     if (mode !== 'deep') {
@@ -1173,7 +1282,7 @@
     }
 
     this.initScanProgress(serviceTotal, scanMsg, {
-      showRegionProgress: true
+      showRegionProgress: scanOpts.mode !== 'deep'
     });
     window.Utils.showLoading();
     this.startElapsedTimer();
@@ -1386,52 +1495,48 @@
       cors_note: true
     };
 
-    if (results.cors_note && provider === 'gcp') {
-      var note = document.createElement('p');
-      note.className = 'cors-hint';
-      note.textContent = results.cors_note;
-      this.els.resultsTree.appendChild(note);
-    }
-
     var keys = Object.keys(results).filter(function (k) {
       return !metaKeys[k];
     });
 
-    var corsNames = [];
-    for (var i = 0; i < keys.length; i++) {
-      var key = keys[i];
-      var entry = results[key];
-      if (entry && entry.corsBlocked) {
-        corsNames.push(entry.name || key);
-        continue;
+    var assetKeys = [];
+    var emptyLines = [];
+    var errorLines = [];
+    var corsLines = [];
+
+    for (var ki = 0; ki < keys.length; ki++) {
+      var skey = keys[ki];
+      var sentry = results[skey];
+      var displayName = (sentry && sentry.name) || skey;
+      var cat = classifyServiceEntry(skey, sentry);
+      if (cat === 'cors') {
+        corsLines.push({ primary: displayName });
+      } else if (cat === 'assets') {
+        assetKeys.push(skey);
+      } else if (cat === 'empty') {
+        emptyLines.push({ primary: displayName });
+      } else {
+        errorLines.push({
+          primary: displayName,
+          secondary: extractErrorDetail(sentry)
+        });
       }
-      this.els.resultsTree.appendChild(this.renderServiceCard(key, entry));
     }
 
-    if (corsNames.length > 0) {
-      var corsCard = document.createElement('div');
-      corsCard.className = 'result-card cors-blocked-card';
-      var corsHeader = document.createElement('button');
-      corsHeader.type = 'button';
-      corsHeader.className = 'result-card-header';
-      corsHeader.setAttribute('aria-expanded', 'false');
-      corsHeader.innerHTML =
-        '<span class="result-card-title">CORS-blocked services</span>' +
-        '<span class="badge badge-cors">Skipped</span>' +
-        '<span class="result-card-meta">' + corsNames.length + ' services</span>';
-      var corsBody = document.createElement('div');
-      corsBody.className = 'result-card-body hidden';
-      corsBody.innerHTML =
-        '<p class="cors-hint">These AWS services do not support browser CORS and were skipped:</p>' +
-        '<p>' + corsNames.map(function (n) { return window.Utils.sanitizeHTML(n); }).join(', ') + '</p>';
-      corsHeader.addEventListener('click', function () {
-        corsBody.classList.toggle('hidden');
-        corsHeader.setAttribute('aria-expanded', String(!corsBody.classList.contains('hidden')));
+    function sortLines(arr) {
+      arr.sort(function (a, b) {
+        return String(a.primary).localeCompare(String(b.primary));
       });
-      corsCard.appendChild(corsHeader);
-      corsCard.appendChild(corsBody);
-      this.els.resultsTree.appendChild(corsCard);
     }
+    sortLines(emptyLines);
+    sortLines(errorLines);
+    sortLines(corsLines);
+
+    assetKeys.sort(function (a, b) {
+      var na = (results[a] && results[a].name) || a;
+      var nb = (results[b] && results[b].name) || b;
+      return String(na).localeCompare(String(nb));
+    });
 
     if (results.account_info || results.scan_timing) {
       var summary = document.createElement('div');
@@ -1461,6 +1566,58 @@
       summary.appendChild(btn);
       summary.appendChild(body);
       this.els.resultsTree.insertBefore(summary, this.els.resultsTree.firstChild);
+      if (results.cors_note && provider === 'gcp') {
+        var gcpNote = document.createElement('p');
+        gcpNote.className = 'cors-hint';
+        gcpNote.textContent = results.cors_note;
+        this.els.resultsTree.insertBefore(gcpNote, summary.nextSibling);
+      }
+    } else if (results.cors_note && provider === 'gcp') {
+      var gcpNoteOnly = document.createElement('p');
+      gcpNoteOnly.className = 'cors-hint';
+      gcpNoteOnly.textContent = results.cors_note;
+      this.els.resultsTree.appendChild(gcpNoteOnly);
+    }
+
+    if (assetKeys.length) {
+      var secTitle = document.createElement('h2');
+      secTitle.className = 'results-section-title';
+      secTitle.textContent = 'Services with resources';
+      this.els.resultsTree.appendChild(secTitle);
+      for (var ai = 0; ai < assetKeys.length; ai++) {
+        this.els.resultsTree.appendChild(
+          this.renderServiceCard(assetKeys[ai], results[assetKeys[ai]])
+        );
+      }
+    }
+
+    if (emptyLines.length) {
+      appendResultsGroupList(
+        this.els.resultsTree,
+        'No resources found',
+        'badge badge-ok',
+        String(emptyLines.length) + ' services',
+        emptyLines
+      );
+    }
+    if (errorLines.length) {
+      appendResultsGroupList(
+        this.els.resultsTree,
+        'Services with errors',
+        'badge badge-err',
+        String(errorLines.length) + ' services',
+        errorLines
+      );
+    }
+    if (corsLines.length) {
+      appendResultsGroupList(
+        this.els.resultsTree,
+        'Skipped (browser CORS)',
+        'badge badge-cors',
+        String(corsLines.length) + ' services',
+        corsLines,
+        'cors-blocked-card'
+      );
     }
   };
 

@@ -11,7 +11,6 @@
   <div class="app-shell">
     <header class="app-header">
       <h1>Cloud Inventory</h1>
-      <p class="tagline">Browser-only HTML/CSS/JS — no Node, npm, bundlers, or ES modules. Load scripts via <code>&lt;script src&gt;</code> only.</p>
       <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode">Dark</button>
     </header>
 
@@ -38,23 +37,14 @@
             <label for="aws-session-token">Session Token (optional)</label>
             <input type="text" id="aws-session-token" name="session-token" autocomplete="off" placeholder="For temporary credentials">
           </div>
-          <fieldset class="scan-mode-fieldset">
-            <legend>AWS scan scope</legend>
-            <div class="scan-mode-options">
-              <label class="scan-mode-label">
-                <input type="radio" name="aws-scan-mode" value="quick" checked>
-                Quick — top 25 services
-              </label>
-              <label class="scan-mode-label">
-                <input type="radio" name="aws-scan-mode" value="deep">
-                Deep — all services, one region
-              </label>
-              <label class="scan-mode-label">
-                <input type="radio" name="aws-scan-mode" value="full">
-                Full — all services, all regions
-              </label>
-            </div>
-          </fieldset>
+          <div class="form-group">
+            <label for="aws-scan-mode">AWS scan scope</label>
+            <select id="aws-scan-mode" name="aws-scan-mode" class="scan-mode-select" aria-label="AWS scan scope">
+              <option value="quick" selected>Quick — top 25 services</option>
+              <option value="deep">Deep — all services, one region</option>
+              <option value="full">Full — all services, all regions</option>
+            </select>
+          </div>
           <div class="form-group aws-deep-region-row hidden" id="aws-deep-region-row">
             <label for="aws-deep-region">Region (deep scan)</label>
             <select id="aws-deep-region" aria-label="AWS region for deep scan"></select>
